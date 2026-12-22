@@ -2,6 +2,7 @@
 /*
 !.gitignore
 !spiel/
+!HANDOVER.md
 
 # trotzdem nie mitnehmen:
 spiel/secrets/

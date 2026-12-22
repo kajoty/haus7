@@ -5,29 +5,29 @@ const ERAS = {
   1900: {
     name: '1900',
     mood: 'golden, Kerzenlicht',
-    sky: '#2a1c2e',
-    hemi: ['#ffd9a0', '#3a2030', 0.55],
-    key: ['#ffb45c', 0.9],
-    fog: '#2a1c2e',
-    palette: { floorA: '#8a5a3b', floorB: '#a06a45', wall: '#6b4a3a', wall2: '#5a3d31', accent: '#c98a52' }
+    sky: '#f6dfc0',
+    hemi: ['#ffe9cf', '#a87a5a', 0.55],
+    key: ['#ffc98a', 0.95],
+    fog: '#f2d6b4',
+    palette: { floorA: '#c9945f', floorB: '#e2b88a', wall: '#e8c9a4', wall2: '#d9b690', accent: '#d98a5a' }
   },
   1980: {
     name: '1980',
     mood: 'Mondlicht und warme Lampe',
-    sky: '#1b1a3a',
-    hemi: ['#8fa0ff', '#4a2a40', 0.55],
-    key: ['#9fb8ff', 0.55],
-    fog: '#1b1a3a',
-    palette: { floorA: '#b5654a', floorB: '#d99a6c', wall: '#3f7c85', wall2: '#356a78', accent: '#e8a33d' }
+    sky: '#f2dcc0',
+    hemi: ['#ffe9cf', '#a87a5a', 0.5],
+    key: ['#ffd2a0', 0.85],
+    fog: '#efd5b6',
+    palette: { floorA: '#e8c79a', floorB: '#f4e2c6', wall: '#f2dcc4', wall2: '#e6cdb2', accent: '#e88a5a' }
   },
   2001: {
     name: '2001',
     mood: 'Neonlicht, sterile Flure',
-    sky: '#0d1220',
-    hemi: ['#dff6ff', '#203040', 0.7],
-    key: ['#bfe8ff', 0.8],
-    fog: '#0d1220',
-    palette: { floorA: '#c9d6e2', floorB: '#e6eef5', wall: '#8fa3b5', wall2: '#7a8fa3', accent: '#6dffd5' }
+    sky: '#dfeaf0',
+    hemi: ['#eef8ff', '#8aa0b0', 0.6],
+    key: ['#cfe8ff', 0.9],
+    fog: '#dce8f0',
+    palette: { floorA: '#d6e0e8', floorB: '#eef4f8', wall: '#cfdce4', wall2: '#bccbd6', accent: '#8fd8c8' }
   }
 };
 

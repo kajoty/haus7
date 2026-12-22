@@ -4,37 +4,42 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Haus Nr. 7</title>
-<link href="https://fonts.googleapis.com/css2?family=Grandstander:wght@500;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
 <style>
-:root{box-sizing:border-box;color-scheme:dark}
+:root{box-sizing:border-box;color-scheme:light}
 html,body{height:100%;margin:0}
-body{background:#1b1a3a;color:#fff3d6;font:500 16px Grandstander,"Trebuchet MS",sans-serif;
+body{background:linear-gradient(#fdf3e4,#f6e3c8);color:#4a3b32;font:500 17px/1.3 Quicksand,"Trebuchet MS",sans-serif;
   display:flex;flex-direction:column;overflow:hidden}
 #view{flex:1;min-height:0;position:relative;overflow:hidden}
 canvas{display:block;touch-action:manipulation}
 #hud{position:absolute;left:0;right:0;top:0;display:flex;gap:8px;align-items:center;
-  padding:8px 12px;pointer-events:none}
+  padding:10px 16px;pointer-events:none}
 #hud>*{pointer-events:auto}
-#title{font-size:22px;font-weight:800;margin:0 8px 0 0;text-shadow:0 2px 0 #0006}
-#who{font-size:14px;opacity:.85;margin-right:auto}
-#tip{position:absolute;pointer-events:none;background:#fff3d6;color:#1b1a3a;
-  padding:2px 10px;border-radius:12px;display:none;white-space:nowrap;font-size:14px}
-#say{padding:10px 16px;min-height:3.2em;background:#29275a;line-height:1.35}
-#inv{display:flex;flex-wrap:wrap;gap:8px;padding:10px 16px;min-height:46px;background:#29275a;
-  border-top:1px solid #ffffff14}
-button{font:inherit;background:#46427f;color:inherit;border:2px solid transparent;
-  border-radius:10px;padding:7px 13px;cursor:pointer}
-button:hover{background:#544e93}
-button[aria-pressed=true]{border-color:#ffc14d;background:#5d5599}
+#title{font-size:24px;font-weight:700;margin:0 8px 0 0;color:#fff8ec;text-shadow:0 2px 10px #a9744a88}
+#who{font-size:14px;color:#5d4636;background:#fffaf0e8;padding:3px 12px;border-radius:999px;
+  box-shadow:0 4px 12px #8a5a3a22;margin-right:auto}
+#tip{position:absolute;pointer-events:none;background:#fffaf0e8;color:#4a3b32;
+  padding:4px 12px;border-radius:999px;display:none;white-space:nowrap;font-size:14px;
+  box-shadow:0 4px 14px #8a5a3a33;z-index:3}
+#say{padding:12px 20px;min-height:3.2em;background:#fff7e9;line-height:1.35;border-top:1px solid #e8d3b4}
+#inv{display:flex;flex-wrap:wrap;gap:8px;padding:10px 16px;min-height:50px;background:#fff7e9;
+  border-top:1px solid #e8d3b4}
+button{font:inherit;background:#f2d5ab;color:#5d4636;border:0;
+  border-radius:999px;padding:6px 15px;cursor:pointer;box-shadow:0 2px 0 #d9b384,0 4px 12px #b98a5a22;
+  transition:background .15s,transform .1s}
+button:hover{background:#f8e0bd}
+button:active{transform:translateY(1px)}
+button[aria-pressed=true]{background:#e79a62;color:#fff8ec;box-shadow:0 2px 0 #c47a45}
 button:disabled{opacity:.45;cursor:default}
-#panel{position:absolute;right:12px;top:56px;background:#29275af2;border-radius:14px;
-  padding:10px;display:none;flex-direction:column;gap:6px;min-width:190px;box-shadow:0 8px 24px #0007}
+#panel{position:absolute;right:12px;top:58px;background:#fffaf0f0;border-radius:16px;
+  padding:12px;display:none;flex-direction:column;gap:6px;min-width:210px;box-shadow:0 10px 30px #8a5a3a33;z-index:4}
 #panel.open{display:flex}
-#panel h2{margin:0 0 4px;font-size:15px;font-weight:800}
+#panel h2{margin:0 0 4px;font-size:15px;font-weight:700;color:#5d4636}
 #panel button{text-align:left}
 #panel button small{display:block;opacity:.7;font-size:12px}
-#panel button[aria-pressed=true]{border-color:#6dffd5}
-#fade{position:absolute;inset:0;background:#1b1a3a;opacity:0;pointer-events:none;transition:opacity .25s}
+#panel button[aria-pressed=true]{background:#3f7d6a;color:#fff8ec;box-shadow:0 2px 0 #2f5f50}
+#fade{position:absolute;inset:0;background:#f7e6d0;opacity:0;pointer-events:none;transition:opacity .25s}
+@media (prefers-reduced-motion:reduce){button{transition:none}}
 </style>
 </head>
 <body>
@@ -52,7 +57,7 @@ button:disabled{opacity:.45;cursor:default}
 <div id="say" aria-live="polite"></div>
 <div id="inv"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="figuren.js?v=3"></script>
+<script src="figuren.js?v=4"></script>
 <script src="data.js"></script>
 <script src="game.js"></script>
 </body>

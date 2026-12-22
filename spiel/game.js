@@ -7,6 +7,7 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const R = new THREE.WebGLRenderer({ antialias: true });
 R.setPixelRatio(Math.min(devicePixelRatio, 2));
 R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap;
+R.outputEncoding = THREE.sRGBEncoding;
 view.prepend(R.domElement);
 const S = new THREE.Scene(); S.background = new THREE.Color('#1b1a3a');
 const C = new THREE.OrthographicCamera(-1, 1, 1, -1, .1, 100);
@@ -18,22 +19,25 @@ function fit() {
 }
 new ResizeObserver(fit).observe(view);
 
-const hemi = new THREE.HemisphereLight('#8fa0ff', '#4a2a40', .55); S.add(hemi);
-const key = new THREE.DirectionalLight('#9fb8ff', .55); key.position.set(4, 8, 3); key.castShadow = true;
-key.shadow.mapSize.set(1024, 1024);
-Object.assign(key.shadow.camera, { left: -8, right: 8, top: 8, bottom: -8 }); key.shadow.bias = -.002; S.add(key);
-const warm = new THREE.PointLight('#ffb45c', 1.1, 11); warm.position.set(.8, 3.4, .6);
-warm.castShadow = true; warm.shadow.bias = -.005; S.add(warm);
-const flash = new THREE.PointLight('#bfe8ff', 0, 14); flash.position.set(1.3, 3, -2.6); S.add(flash);
-const glow = new THREE.PointLight('#6dffd5', 0, 6); glow.position.set(-3.2, 2, -1); S.add(glow);
+const hemi = new THREE.HemisphereLight('#ffe9cf', '#a87a5a', .5); S.add(hemi);
+const key = new THREE.DirectionalLight('#ffd2a0', .85); key.position.set(6, 11, 4); key.castShadow = true;
+key.shadow.mapSize.set(2048, 2048);
+Object.assign(key.shadow.camera, { left: -9, right: 9, top: 9, bottom: -9 }); key.shadow.bias = -.0015; key.shadow.radius = 4; S.add(key);
+const warm = new THREE.PointLight('#ffb974', .4, 14); warm.position.set(.8, 3.4, .6);
+warm.castShadow = true; warm.shadow.bias = -.005; warm.shadow.radius = 4; S.add(warm);
+const flash = new THREE.PointLight('#cfeaff', 0, 14); flash.position.set(1.3, 3, -2.6); S.add(flash);
+const glow = new THREE.PointLight('#8ff0d0', 0, 6); glow.position.set(-3.2, 2, -1); S.add(glow);
 
 // ---------- Bau-Helfer ----------
 let root = null;                       // Gruppe des aktuellen Raums
 const hot = [];                        // klickbare Gruppen
-const M = (c, e) => new THREE.MeshStandardMaterial({ color: c, flatShading: true, roughness: .8, emissive: e || 0 });
+const M = (c, e) => new THREE.MeshPhongMaterial({ color: c, flatShading: true, shininess: 0, specular: 0x000000, emissive: e || 0 });
+const EDGE = new THREE.LineBasicMaterial({ color: '#8a6a52', transparent: true, opacity: .28 });
 function add(geo, c, x, y, z, p = root, e) {
   const m = new THREE.Mesh(geo, M(c, e)); m.position.set(x, y, z);
-  m.castShadow = m.receiveShadow = true; p.add(m); return m;
+  m.castShadow = m.receiveShadow = true; p.add(m);
+  const l = new THREE.LineSegments(new THREE.EdgesGeometry(geo, 30), EDGE); l.raycast = () => {}; m.add(l);
+  return m;
 }
 const box = (w, h, d, ...a) => add(new THREE.BoxGeometry(w, h, d), ...a);
 const cyl = (r1, r2, h, n, ...a) => add(new THREE.CylinderGeometry(r1, r2, h, n), ...a);
