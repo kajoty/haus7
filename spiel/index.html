@@ -19,8 +19,9 @@ h1{position:absolute;left:16px;top:8px;margin:0;font-size:38px;font-weight:400;l
 #say::before{content:"> ";color:#6dffa0}
 #say::after{content:"\2588";color:#6dffa0;animation:blink 1s steps(1) infinite}
 #sentence{padding:3px 16px;min-height:1.55em;background:#241d44;border-top:3px solid #3a2f60;color:#8fd0ff;white-space:nowrap;overflow:hidden}
-#sentence b{color:#ffd98a}
+#sentence b{color:#ffd98a;text-transform:uppercase}
 #sentence i{font-style:normal;color:#ffd98a;text-transform:uppercase}
+#sentence .hint{opacity:.4}
 #verbs{display:flex;flex-wrap:wrap;gap:4px;padding:6px 12px;background:#12102a;border-top:3px solid #3a2f60}
 #verbs button{font-size:18px;padding:0 6px}
 #inv{display:flex;flex-wrap:wrap;gap:8px;padding:8px 16px;min-height:42px;background:#1a1530;border-top:3px solid #3a2f60}
@@ -236,12 +237,21 @@ const VERBS=[
  {id:'gib',   label:'Gib'},
 ];
 let inv=[],sel=null,verb='schau',hover=null,shake=0,open=0,letter=null;const sent=new Set();
-function sentence(){const p=[];if(sel)p.push('<b>'+sel+'</b>');if(hover)p.push('<i>'+hover.userData.name+'</i>');
- $('sentence').innerHTML=p.length?p.join(' &rarr; '):'<span style="opacity:.5">Verb wählen, dann anklicken</span>'}
-function draw(){const V=$('verbs');V.replaceChildren(...VERBS.map(v=>{const b=document.createElement('button');b.textContent=v.label;
- b.setAttribute('aria-pressed',v.id===verb);b.onclick=()=>{verb=v.id;say(v.label+'.');draw()};return b}));
+// Satzzeile wie bei LucasArts: sie bildet aus Verb, Gegenstand und Objekt einen Satz.
+function sentence(){
+ const V=(VERBS.find(v=>v.id===verb)||{}).label||'';
+ const o=hover?hover.userData.name:null;
+ const dot='<span class="hint">… Objekt anklicken</span>';
+ let mid;
+ if(verb==='gib')      mid=sel?('<b>'+sel+'</b>'+(o?' an <i>'+o+'</i>':dot)):'<span class="hint">… dafür erst etwas nehmen</span>';
+ else if(verb==='benutze') mid=sel?('<b>'+sel+'</b>'+(o?' mit <i>'+o+'</i>':dot)):(o?'<i>'+o+'</i>':dot);
+ else                  mid=o?'<i>'+o+'</i>':dot;
+ $('sentence').innerHTML=V+' '+mid;
+}
+function draw(){const Vb=$('verbs');Vb.replaceChildren(...VERBS.map(v=>{const b=document.createElement('button');b.textContent=v.label;
+ b.setAttribute('aria-pressed',v.id===verb);b.onclick=()=>{verb=v.id;draw()};return b}));
  $('inv').replaceChildren(...inv.map(n=>{const b=document.createElement('button');b.textContent=n;
- b.setAttribute('aria-pressed',n===sel);b.onclick=()=>{sel=sel===n?null:n;verb='benutze';say(sel?n+' ausgewählt. Wohin damit?':'Weggesteckt.');draw()};return b}));sentence()}
+ b.setAttribute('aria-pressed',n===sel);b.onclick=()=>{sel=sel===n?null:n;verb='benutze';draw()};return b}));sentence()}
 function take(o,n,t){o.visible=false;inv.push(n);say(t);draw()}
 // v = Handler-Map eines Objekts: {look,take,use,open,talk,give,combo}
 function useObj(target){
