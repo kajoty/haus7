@@ -19,9 +19,9 @@ ist: https://github.com/kajoty/haus7/blob/main/HANDOVER.md
 | `Haus Nr. 7 – Spieldokument.md` | Design (nicht im Repo, `.gitignore`) |
 | `HANDOVER.md` | Diese Datei |
 
-Getrackt wird nur `spiel/` + `.gitignore` + `HANDOVER.md`.
-GitHub Pages: https://kajoty.github.io/haus7/spiel/
-(Wurzel `/` ist 404, weil Root-`index.html` nicht getrackt ist.)
+Getrackt wird nur `spiel/` + `.gitignore` + `HANDOVER.md` + Root-`index.html`.
+GitHub Pages: https://kajoty.github.io/haus7/ (leitet auf `spiel/index.html` weiter)
+und https://kajoty.github.io/haus7/spiel/
 
 ## 2. Stand
 
