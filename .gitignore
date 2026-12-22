@@ -1,7 +1,13 @@
-# Abhängigkeiten, Caches, Systemkram
+# Nur die Spieldateien ins Repo. Alles andere bleibt lokal.
+/*
+!.gitignore
+!spiel/
+
+# trotzdem nie mitnehmen:
+spiel/secrets/
+*.log
+*.tmp
 __pycache__/
 *.pyc
 .DS_Store
 Thumbs.db
-*.log
-*.tmp
