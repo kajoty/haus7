@@ -18,7 +18,13 @@ h1{position:absolute;left:16px;top:8px;margin:0;font-size:38px;font-weight:400;l
 #say{padding:10px 16px;min-height:3em;background:#1a1530}
 #say::before{content:"> ";color:#6dffa0}
 #say::after{content:"\2588";color:#6dffa0;animation:blink 1s steps(1) infinite}
-#inv{display:flex;flex-wrap:wrap;gap:8px;padding:10px 16px;min-height:42px;background:#1a1530;border-top:3px solid #3a2f60}
+#sentence{padding:3px 16px;min-height:1.55em;background:#241d44;border-top:3px solid #3a2f60;color:#8fd0ff;white-space:nowrap;overflow:hidden}
+#sentence b{color:#ffd98a}
+#sentence i{font-style:normal;color:#ffd98a;text-transform:uppercase}
+#verbs{display:flex;flex-wrap:wrap;gap:4px;padding:6px 12px;background:#12102a;border-top:3px solid #3a2f60}
+#verbs button{font-size:18px;padding:0 6px}
+#inv{display:flex;flex-wrap:wrap;gap:8px;padding:8px 16px;min-height:42px;background:#1a1530;border-top:3px solid #3a2f60}
+#inv:empty::before{content:"Taschen leer.";color:#6a5f9a}
 button{font:inherit;background:#3a2f60;color:#ffd98a;border:0;border-radius:0;padding:2px 12px;cursor:pointer;text-transform:uppercase;box-shadow:inset 2px 2px 0 #ffffff30,inset -2px -2px 0 #0008,3px 3px 0 #0008}
 button:hover{background:#4a3f80}
 button[aria-pressed=true]{background:#ffd98a;color:#0e0b1c}
@@ -28,7 +34,9 @@ button[aria-pressed=true]{background:#ffd98a;color:#0e0b1c}
 </head>
 <body>
 <div id="view"><h1>Haus Nr. 7</h1><div id="tip"></div></div>
-<div id="say" aria-live="polite">1985, nachts in Brunos Küche. Der Supertoaster wartet. Klick dich um.</div>
+<div id="say" aria-live="polite">1985, nachts in Brunos Küche. Wähle unten ein Verb, dann klick einen Gegenstand an.</div>
+<div id="sentence" aria-live="polite"></div>
+<div id="verbs"></div>
 <div id="inv"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -78,7 +86,7 @@ box(3.6,1.3,1.1,'#e8a33d',1.6,.65,-3.4);box(3.8,.15,1.25,'#5a3b50',1.6,1.38,-3.3
 box(1.3,.9,.6,'#e8a33d',-.6,3.4,-3.65).rotation.z=.09;
 
 const hot=[];
-function spot(g,name,fn){g.userData={name,fn};hot.push(g);return g}
+function spot(g,name,fn){const v=typeof fn==='function'?{use:fn}:(fn||{});g.userData={name,verbs:v};hot.push(g);return g}
 // Toaster
 const toaster=group(1.3,1.46,-3.3);
 box(1.3,.8,.75,'#d8dde8',0,.4,0,toaster);box(1.4,.15,.85,'#e2503c',0,.07,0,toaster);
@@ -110,7 +118,7 @@ ball(.15,'#fff0b0',0,-.9,0,lamp,'#ffcc55');
 
 // Gerümpel und Erfindungen
 const spin=[],cols=['#c4501f','#d9a21b','#6f8f3a','#3f7f8f','#9a4a6a','#e0d0a0'],col=i=>cols[i%6];
-const talk=(g,n,t)=>spot(g,n,()=>say(t));
+const talk=(g,n,t)=>spot(g,n,{look:()=>say(t)});
 const rod=(x,y,z,h,c,p,rz=0,rx=0)=>{const m=cyl(.05,.05,h,5,c,x,y,z,p);m.rotation.set(rx,0,rz);return m};
 function gear(r,c,x,y,z,p){const g=group(x,y,z,p);cyl(r,r,.08,8,c,0,0,0,g).rotation.x=1.57;
 for(let i=0;i<8;i++){const a=i*.785;box(r*.35,r*.35,.08,c,Math.cos(a)*r,Math.sin(a)*r,0,g).rotation.z=a}spin.push(g);return g}
@@ -214,35 +222,98 @@ const pts=[];for(let i=0;i<90;i++)pts.push(Math.random()*7-3.5,Math.random()*4,M
 const dg=new THREE.BufferGeometry();dg.setAttribute('position',new THREE.Float32BufferAttribute(pts,3));
 const dust=new THREE.Points(dg,new THREE.PointsMaterial({color:'#ffe2a8',size:1.5,transparent:true,opacity:.5}));S.add(dust);
 
-// Spiellogik
+// Spiellogik: Verbleiste wie in den alten LucasArts-Spielen
 const say=t=>$('say').textContent=t;
-let inv=[],sel=null,shake=0,open=0,letter=null;const sent=new Set();
-function draw(){$('inv').replaceChildren(...inv.map(n=>{const b=document.createElement('button');b.textContent=n;
-b.setAttribute('aria-pressed',n===sel);b.onclick=()=>{sel=sel===n?null:n;say(sel?n+' ausgewählt. Wohin damit?':'Weggesteckt.');draw()};return b}))}
+const LAST='benutze'; // zuletzt gewähltes Verb, damit Klick-Klick schnell geht
+const VERBS=[
+ {id:'gehe',  label:'Gehe zu',   go:1},
+ {id:'schau', label:'Schau an'},
+ {id:'nimm',  label:'Nimm'},
+ {id:'benutze',label:'Benutze'},
+ {id:'oeffne',label:'Öffne'},
+ {id:'rede',  label:'Rede mit'},
+ {id:'gib',   label:'Gib'},
+];
+let inv=[],sel=null,verb='schau',hover=null,shake=0,open=0,letter=null;const sent=new Set();
+function sentence(){const p=[];if(sel)p.push('<b>'+sel+'</b>');if(hover)p.push('<i>'+hover.userData.name+'</i>');
+ $('sentence').innerHTML=p.length?p.join(' &rarr; '):'<span style="opacity:.5">Verb wählen, dann anklicken</span>'}
+function draw(){const V=$('verbs');V.replaceChildren(...VERBS.map(v=>{const b=document.createElement('button');b.textContent=v.label;
+ b.setAttribute('aria-pressed',v.id===verb);b.onclick=()=>{verb=v.id;say(v.label+'.');draw()};return b}));
+ $('inv').replaceChildren(...inv.map(n=>{const b=document.createElement('button');b.textContent=n;
+ b.setAttribute('aria-pressed',n===sel);b.onclick=()=>{sel=sel===n?null:n;verb='benutze';say(sel?n+' ausgewählt. Wohin damit?':'Weggesteckt.');draw()};return b}));sentence()}
 function take(o,n,t){o.visible=false;inv.push(n);say(t);draw()}
-spot(toaster,'Supertoaster',()=>{shake=1.2;flash.intensity=4;
-if(letter)return say('Er knistert beleidigt. Einmal Zeitloch pro Abend reicht.');
-letter=group(.2,.05,2.4);box(.8,.05,.55,'#fff3d6',0,0,0,letter,'#665533');ball(.1,'#e2503c',0,.06,0,letter);
-spot(letter,'Brief',()=>take(letter,'Brief','„Morgen um Mitternacht machst du das noch mal, richtig. Gruß aus 2001.“'));
-say('KNALL! Der Aufzug leuchtet, und ein Brief segelt auf den Boden.')});
-spot(lift,'Speisenaufzug',()=>{open=2;
-if(!sel)return say('Ein alter Speisenaufzug. Wähle unten einen Gegenstand und klick dann hierher.');
-const n=sel;inv=inv.filter(i=>i!==n);sel=null;sent.add(n);draw();
-if(sent.has('Brief')&&sent.has('Babyfon'))say('Das Babyfon knackt: „Hier W1SCH. Wer schickt mir Papiermüll? Moment … ist das Staub bei dir?“');
-else say(n+' rumpelt ins Jahr 2001. Ob dort jemand zuhört, wenn Brief und Babyfon beide ankommen?')});
-spot(phone,'Babyfon',()=>take(phone,'Babyfon','Ein Babyfon. Reichweite laut Packung: 30 Meter. Von Jahren steht da nichts.'));
-spot(chick,'Gummihuhn',()=>take(chick,'Gummihuhn','QUIIIETSCH. Das wird noch jemanden in den Wahnsinn treiben.'));
-spot(pizza,'Pizzakartons',()=>say('Jahrgang 1983. Ein Putzroboter würde weinen vor Glück.'));
+// v = Handler-Map eines Objekts: {look,take,use,open,talk,give,combo}
+function useObj(target){
+ if(!target||!target.userData)return;
+ const v=target.userData.verbs||{}, nm=target.userData.name;
+ switch(verb){
+  case 'schau': return v.look?v.look():say(nm+': sieht aus wie das übliche Durcheinander.');
+  case 'gehe':  return say('Da ist kein Weg. Du stehst schon praktisch drauf.');
+  case 'oeffne':return v.open?v.open():say(nm+' lässt sich nicht öffnen. Oder es ergibt keinen Sinn.');
+  case 'nimm':  return v.take?v.take(target):say(nm+' kannst du nicht mitnehmen.');
+  case 'rede':  return v.talk?v.talk():say('Das redet nicht zurück. Wahrscheinlich besser so.');
+  case 'gib':
+    if(!sel)return say('Du hältst nichts in der Hand.');
+    {const n=sel;sel=null;return v.give?v.give(n):say(n+' will da nicht hineinpassen.')}
+  case 'benutze':
+    if(sel){const a=sel;sel=null;
+      if(v.combo&&v.combo[a])return v.combo[a]();
+      if(v.use)return v.use(a);
+      return say(a+' + '+nm+': Das ergibt nichts Sinnvolles.');}
+    return v.use?v.use():say(nm+' lässt sich so nicht benutzen.');
+ }
+}
+spot(toaster,'Supertoaster',{look:()=>say('Ein Supertoaster. Baujahr 1982. Bauch, Leuchtdioden, zu viel Ehrgeiz.'),
+ take:()=>say('Der Toaster bleibt hier. Ohne ihn gibt es kein Zeitloch.'),
+ use:()=>{shake=1.2;flash.intensity=4;
+  if(letter)return say('Er knistert beleidigt. Einmal Zeitloch pro Abend reicht.');
+  letter=group(.2,.05,2.4);box(.8,.05,.55,'#fff3d6',0,0,0,letter,'#665533');ball(.1,'#e2503c',0,.06,0,letter);
+  spot(letter,'Brief',{look:()=>say('„Morgen um Mitternacht machst du das noch mal, richtig. Gruß aus 2001.“'),
+   take:o=>take(o,'Brief','Du steckst den Brief ein. Er riecht nach verbranntem Toast.')});
+  say('KNALL! Der Aufzug leuchtet, und ein Brief segelt auf den Boden.')}});
+spot(lift,'Speisenaufzug',{look:()=>say('Ein alter Speisenaufzug. Passt genau ein Gegenstand hinein. Von Jahren steht auf dem Schild nichts.'),
+ use:item=>{open=2;
+  const n=item||sel;
+  if(!n)return say('Ein alter Speisenaufzug. Wähle unten einen Gegenstand und klick dann hierher.');
+  inv=inv.filter(i=>i!==n);sel=null;sent.add(n);draw();
+  if(sent.has('Brief')&&sent.has('Babyfon'))say('Das Babyfon knackt: „Hier W1SCH. Wer schickt mir Papiermüll? Moment … ist das Staub bei dir?“');
+  else say(n+' rumpelt ins Jahr 2001. Ob dort jemand zuhört, wenn Brief und Babyfon beide ankommen?')}});
+spot(phone,'Babyfon',{look:()=>say('Ein Babyfon. Reichweite laut Packung: 30 Meter. Von Jahren steht da nichts.'),
+ take:o=>take(o,'Babyfon','Ein Babyfon. Reichweite laut Packung: 30 Meter. Von Jahren steht da nichts.')});
+spot(chick,'Gummihuhn',{look:()=>say('Ein Gummihuhn. Quietscht bei jeder Gelegenheit.'),take:o=>take(o,'Gummihuhn','QUIIIETSCH. Das wird noch jemanden in den Wahnsinn treiben.')});
+spot(pizza,'Pizzakartons',{look:()=>say('Jahrgang 1983. Ein Putzroboter würde weinen vor Glück.'),
+ nimm:0,use:()=>say('Vier Kartons. Geschichtet ergeben sie einen tragbaren Tisch. Bruno nennt das Möbel.')});
 
 const ray=new THREE.Raycaster(),p=new THREE.Vector2();
 function pick(e){const r=R.domElement.getBoundingClientRect();
 p.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(p,C);
 for(const h of ray.intersectObjects(S.children,true)){if(h.object.isPoints)continue;let o=h.object,vis=true;
 for(let q=o;q;q=q.parent)vis=vis&&(q.visible||q===o&&o.parent===pizza);if(!vis)continue;
-while(o&&!o.userData.fn)o=o.parent;return o}return null}
+while(o&&!o.userData.verbs)o=o.parent;return o}return null}
 R.domElement.onpointermove=e=>{const o=pick(e),t=$('tip');t.style.display=o?'block':'none';R.domElement.style.cursor=o?'pointer':'default';
-if(o){t.textContent=o.userData.name;t.style.left=Math.min(e.offsetX+14,view.clientWidth-150)+'px';t.style.top=e.offsetY+14+'px'}};
-R.domElement.onclick=e=>{const o=pick(e);if(o)o.userData.fn()};
+if(o){t.textContent=o.userData.name;t.style.left=Math.min(e.offsetX+14,view.clientWidth-150)+'px';t.style.top=e.offsetY+14+'px'}
+ if(o!==hover){hover=o;sentence()}};
+R.domElement.onclick=e=>{const o=pick(e);
+ if(o){hover=o;walkTo(o);useObj(o);verb=LAST;draw();return}
+ const f=pickFloor(e);if(f)walkToPoint(f.x,f.z)};
+// Figur laufen lassen
+let walk=null,figure=null;
+function walkTo(o){const b=new THREE.Box3().setFromObject(o),m=new THREE.Vector3();b.getCenter(m);
+ walkToPoint(Math.max(-3.4,Math.min(3.4,m.x)),Math.max(-3.4,Math.min(3.4,m.z))+.7)}
+function walkToPoint(x,z){walk={x,z};ghost(x,z)}
+const plane=new THREE.Plane(new THREE.Vector3(0,1,0),-.02);
+function pickFloor(e){const r=R.domElement.getBoundingClientRect();
+p.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(p,C);
+const v=new THREE.Vector3();return ray.ray.intersectPlane(plane,v)?{x:Math.max(-3.4,Math.min(3.4,v.x)),z:Math.max(-3.4,Math.min(3.4,v.z))}:null}
+{const c=new THREE.Group();c.position.set(-1.5,0,1.5);S.add(c);
+ cyl(.28,.34,.85,6,'#c4501f',0,.55,0,c);ball(.24,'#e8b98a',0,1.16,0,c);ball(.24,'#3a2a30',0,1.26,-.04,c);
+ cyl(.1,.1,.7,5,'#3a2f60',-.28,.5,0,c).rotation.z=.5;cyl(.1,.1,.7,5,'#3a2f60',.28,.5,0,c).rotation.z=-.5;
+ figure=c;
+ {
+  const t=new THREE.Mesh(new THREE.BoxGeometry(1.5,.02,1.5),new THREE.MeshBasicMaterial({color:'#ffd98a',transparent:true,opacity:0}));
+  t.geometry.translate(0,-.01,0);figure.targ=t;S.add(t);
+ }}
+function ghost(px,pz){figure.targ.visible=true;figure.targ.material.opacity=.5;figure.targ.position.set(px,.02,pz)}
 
 const clock=new THREE.Clock();
 (function loop(){requestAnimationFrame(loop);const d=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;
@@ -251,7 +322,13 @@ warm.intensity=1.1-(!calm&&Math.sin(t*37)*Math.sin(t*5.3)>.9?.6:0); // Glühbirn
 toaster.rotation.z=calm?0:Math.sin(t*50)*shake*.08;lever.position.y=shake>0?.3:.62;
 door.position.y+=((open>0?2:.6)-door.position.y)*.1;glow.intensity=open>0?2.5:letter?.5:0;
 if(!calm){spin.forEach((g,i)=>g.rotation.z+=d*(i%2?-1:1)*.8);lamp.rotation.z=Math.sin(t*.8)*.03;dust.position.y=Math.sin(t*.3)*.2;dust.rotation.y=Math.sin(t*.1)*.05}
+if(walk&&figure){const dx=walk.x-figure.position.x,dz=walk.z-figure.position.z,dist=Math.hypot(dx,dz);
+ if(dist>.15){const s=Math.min(dist,3.4*d);figure.position.x+=dx/dist*s;figure.position.z+=dz/dist*s;
+  figure.rotation.y=Math.atan2(dx,dz);figure.position.y=calm?0:Math.abs(Math.sin(t*11))*.06;
+  figure.targ.material.opacity=.3}
+ else{walk=null;figure.position.y=0;figure.targ.visible=false}}
 R.render(S,C)})();
+draw();
 </script>
 </body>
 </html>
