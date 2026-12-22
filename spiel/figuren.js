@@ -24,8 +24,9 @@ function MAKE_FIGURES(H){
     joint(sh,o.jc,0,-o.ul,0,o.tw*.7);
     box(o.tw*.88,o.fl,o.tw*.88*o.d,o.c,0,-o.fl/2,0,elbow);
     box(o.tw*1.3,o.hh,o.tw*o.d*1.15,o.hc,0,-o.fl-o.hh/2,0,elbow); // Hand/Handschuh
-    sh.rotation.x=-.12;elbow.rotation.x=.18;      // leichte Grundhaltung: Ellbogen sichtbar
-    return{shoulder:sh,elbow,rest:{s:-.12,e:.18}};
+    // Grundhaltung: Arme hängen leicht vorn, Ellbogen beugt nach vorn (+z), nicht nach hinten.
+    sh.rotation.x=-.12;elbow.rotation.x=-.2;
+    return{shoulder:sh,elbow,rest:{s:-.12,e:-.2}};
   }
   // Bein: Hüftgelenk -> Oberschenkel -> Knie -> Unterschenkel -> Stiefel
   function leg(parent,side,o){
@@ -148,49 +149,66 @@ function MAKE_FIGURES(H){
     return{armL,armR,legL,legR};
   }
 
-  // ---------------- W1SCH (2200, Putzroboter) ----------------
-  // Runder Wischroboter wie ein moderner Saugroboter: flache Scheibe mit Sensorturm.
+  // ---------------- W1SCH (Putzroboter, Baujahr um 2001) ----------------
+  // Klobiger Haushaltsroboter im Stil früher Saugroboter: beiges Plastik,
+  // dicke Stoßstange, kleine LCD-Anzeige, echter Starttaster, Tragbügel, Antenne.
   function w1sch(parent){
-    const SHELL='#e8eef4',SHELL2='#c9d6e2',DARK='#33404d',RING='#1f2a34',TRIM='#c9d6e2',
-          EYE='#6dffd5',EYE2='#1a8a70',ACC='#ffb45c',BRUSH='#8fa3b5',BRUSH2='#6a7a8a';
-    // Grundscheibe: Stoßstange außen, Deckel, Oberplatte
-    cyl(.56,.58,.16,24,DARK,0,.16,0,parent);        // Stoßstange
-    cyl(.54,.55,.06,24,RING,0,.24,0,parent);
-    cyl(.52,.53,.14,24,SHELL,0,.34,0,parent);       // Deckel
-    cyl(.42,.44,.05,24,SHELL2,0,.42,0,parent);      // Oberplatte
-    // Fugen und Lüftungsring
-    const ring=cyl(.5,.5,.02,24,RING,0,.41,0,parent);
-    for(let i=0;i<8;i++){const a=i/8*6.283;box(.06,.03,.1,DARK,Math.cos(a)*.33,.45,Math.sin(a)*.33,parent).rotation.y=-a}
-    // Sensorturm mit Lidar, dreht sich
-    const turret=group(0,.44,0,parent);
-    cyl(.13,.15,.1,12,SHELL2,0,.05,0,turret);
-    cyl(.09,.09,.12,12,DARK,0,.15,0,turret);
-    const lidar=group(0,.26,0,turret);
-    cyl(.11,.11,.1,12,RING,0,0,0,lidar);
-    cyl(.1,.1,.03,12,EYE,0,.06,0,lidar,'#1a8a70');
-    // Anzeigefeld mit zwei Augen und Mundbalken, deutlich auf dem Deckel vorn
-    const face=group(0,.47,.26,parent);
-    box(.36,.14,.06,DARK,0,0,0,face);
-    box(.32,.1,.02,'#0f1620',0,0,.04,face);
-    [-1,1].forEach(s=>ball(.045,EYE,s*.1,.01,.05,face,'#3ad0a0'));
-    box(.16,.025,.02,EYE,0,-.05,.05,face,'#1a8a70');
-    [-1,1].forEach(s=>box(.05,.05,.02,TRIM,s*.17,.0,.04,face));
-    // Seitliche Rotationsbürsten
-    const brushL=group(-.44,.05,.34,parent),brushR=group(0,.05,.32,parent);
-    [[brushL,-1,0],[brushR,1,0]].forEach(([bg,s])=>{
-      cyl(.02,.02,.16,6,BRUSH2,0,.06,0,bg);
-      const head=group(0,0,0,bg);
-      for(let i=0;i<3;i++){const a=i/3*6.283;const f=box(.05,.05,.2,BRUSH,Math.cos(a)*.09,0,Math.sin(a)*.09,head);f.rotation.y=a}
-      bg.userData.head=head});
-    parent.userData.brushL=brushL;parent.userData.brushR=brushR;
-    // Hintere Antriebsräder und Ladeanschluss
-    [-1,1].forEach(s=>{const w=cyl(.09,.09,.05,10,RING,s*.4,.05,-.34,parent);w.rotation.z=1.57});
-    box(.16,.06,.03,ACC,0,.16,.58,parent);          // Ladekontakt
-    // Peilsender/Antenne auf dem Turm
-    cyl(.012,.012,.22,4,RING,0,.42,0,turret);
-    ball(.04,EYE,0,.54,0,turret,'#2a8a70');
-    // Keine menschlichen Gliedmaßen: Posen steuern Turm und Bürsten.
-    return{armL:null,armR:null,legL:null,legR:null,turret,lidar,brushes:[brushL.userData.head,brushR.userData.head],hover:0};
+    const CHAS='#3a3a42',BUMP='#26262c',SHELL='#d8d2c0',SHELL2='#c4bda6',TRIM='#8f8a78',
+          LCD='#2a4a38',LCDON='#7fe0a0',BTN='#c4501f',BTN2='#e8b84c',SENS='#1f2a30',
+          WHEEL='#1c1c20',HUB='#6a6a72',ANT='#9aa0aa',GRILL='#5a5a62';
+    // Fahrgestell und dicke Stoßstange (eckig, wenige Segmente)
+    cyl(.6,.62,.2,16,CHAS,0,.2,0,parent);
+    cyl(.62,.64,.1,16,BUMP,0,.24,0,parent);
+    const ring=cyl(.6,.6,.03,16,TRIM,0,.3,0,parent);
+    // Beiges Oberteil, hinten höher (Elektronikbuckel)
+    cyl(.5,.52,.26,16,SHELL,0,.44,0,parent);
+    box(.66,.26,.5,SHELL2,0,.6,-.22,parent);          // Buckel hinten
+    box(.5,.08,.44,SHELL,0,.74,-.22,parent);          // Deckel auf dem Buckel
+    for(let i=0;i<5;i++)box(.4,.03,.05,GRILL,0,.56+i*.05,-.46,parent); // Lüftungsschlitze
+    // Tragbügel wie bei alten Geräten
+    box(.5,.05,.06,TRIM,0,.82,.06,parent);
+    [-1,1].forEach(s=>{const g2=box(.05,.24,.06,TRIM,s*.24,.72,.06,parent);g2.rotation.z=s*.2});
+    // Kleine LCD-Anzeige mit zwei Punktaugen, grün leuchtend
+    const face=group(.16,.62,.28,parent);
+    box(.34,.16,.05,LCD,0,0,0,face);
+    box(.3,.12,.02,LCDON,0,0,.03,face,'#1c5a3c');
+    [-1,1].forEach(s=>box(.05,.06,.02,LCD,0,s*.05,.04,face));
+    // Starttaster und zwei kleine Kontrolllampen daneben
+    const btn=cyl(.07,.08,.06,10,BTN,-.24,.6,.26,parent);
+    cyl(.05,.05,.02,8,BTN2,-.24,.65,.26,parent);
+    [-1,1].forEach((s,i)=>ball(.03,i?'#6dffd5':'#e8b84c',-.05+i*.12,.64,.3,parent,i?'#2a8a70':'#a86a00'));
+    // Runde Ultraschall-Sensoren an der Vorderseite (wie frühe Saugroboter)
+    [-1,0,1].forEach((s,i)=>{
+      const r=.09-(i===1?0:.015);
+      cyl(r,r,.05,10,SENS,s*.24,.16,.58,parent).rotation.x=1.57;
+      cyl(r*.6,r*.6,.02,8,LCDON,s*.24,.16,.61,parent,'#1c5a3c').rotation.x=1.57;
+      cyl(r*1.15,r*1.15,.04,10,TRIM,s*.24,.16,.56,parent).rotation.x=1.57});
+    // Kleines dreieckiges Rangiermaul aus Blech
+    box(.3,.06,.06,TRIM,0,.1,.62,parent);
+    // Zwei klobige Antriebsräder, hinten, und ein kleines Stützrad vorn
+    const wL=group(-.62,.07,-.24,parent),wR=group(.62,.07,-.24,parent);
+    [[wL,-1],[wR,1]].forEach(([wg])=>{
+      const t=cyl(.17,.17,.14,12,WHEEL,0,0,0,wg);t.rotation.z=1.57;
+      const h=cyl(.09,.09,.16,8,HUB,0,0,0,wg);h.rotation.z=1.57});
+    const wheelL=cyl(.17,.17,.14,12,WHEEL,-.62,.07,-.24,parent);wheelL.rotation.z=1.57;
+    const caster=ball(.09,'#4a4a52',0,.06,.44,parent);
+    // Antenne hinten: dünner Stab mit Peilkugel
+    const antenna=group(-.16,.86,-.42,parent);
+    cyl(.012,.012,.4,4,ANT,0,.2,0,antenna);
+    ball(.05,LCDON,0,.42,0,antenna,'#2a8a70');
+    // Drehbarer Sonar-Sensor auf dem Buckel
+    const sonar=group(.16,.78,-.22,parent);
+    cyl(.1,.11,.06,10,SHELL2,0,.03,0,sonar);
+    const head=group(0,.08,0,sonar);
+    cyl(.09,.09,.08,10,TRIM,0,0,0,head);
+    cyl(.07,.07,.03,8,SENS,0,.05,0,head);
+    [-1,1].forEach(s=>box(.05,.04,.05,SENS,s*.06,.02,.03,head));
+    // Heckklappe über dem Staubfach (zum Öffnen in späteren Akten)
+    const lid=group(0,.44,.34,parent);
+    box(.34,.05,.3,SHELL2,0,0,0,lid);
+    const g=parent;g.userData.lid=lid;g.userData.sonar=sonar;
+    // Keine menschlichen Gliedmaßen: Posen steuern Sonar, Räder, Anzeige.
+    return{armL:null,armR:null,legL:null,legR:null,sonar,head,antenna,wheels:[wheelL],lcd:face,btn};
   }
 
   const BAU={bruno,ottilie,w1sch};
@@ -206,13 +224,15 @@ function MAKE_FIGURES(H){
   function walkPose(g,ph){
     const p=g.parts;if(!p)return;
     const s=Math.sin(ph);
-    if(p.armL){p.armL.shoulder.rotation.x=-.12-s*.7;p.armL.elbow.rotation.x=.18+Math.max(0,s)*.7}
-    if(p.armR){p.armR.shoulder.rotation.x=-.12+s*.7;p.armR.elbow.rotation.x=.18+Math.max(0,-s)*.7}
+    if(p.armL){p.armL.shoulder.rotation.x=-.12-s*.7;p.armL.elbow.rotation.x=-.2-Math.max(0,s)*.7}
+    if(p.armR){p.armR.shoulder.rotation.x=-.12+s*.7;p.armR.elbow.rotation.x=-.2-Math.max(0,-s)*.7}
     if(p.legL){p.legL.hip.rotation.x=-s*.6;p.legL.knee.rotation.x=.12+Math.max(0,s)*.9}
     if(p.legR){p.legR.hip.rotation.x=s*.6;p.legR.knee.rotation.x=.12+Math.max(0,-s)*.9}
     if(p.turret){p.turret.rotation.y=Math.sin(ph*.5)*.5;p.lidar.rotation.y=ph*1.4}
+    if(p.sonar){p.sonar.rotation.y=Math.sin(ph*.7)*.9}
+    if(p.wheels)p.wheels.forEach(w=>{if(w)w.rotation.x=ph});
     if(p.brushes)p.brushes.forEach((b,i)=>{if(b)b.rotation.y=ph*(i?2.4:-2.4)});
-    if(p.lidar!==undefined)g.position.y=Math.abs(s)*.02;      // leichtes Wippen
+    if(p.sonar!==undefined)g.position.y=Math.abs(s)*.02;      // leichtes Wippen
   }
   function idlePose(g){
     const p=g.parts;if(!p)return;
@@ -221,7 +241,8 @@ function MAKE_FIGURES(H){
     if(p.legL){p.legL.hip.rotation.x=0;p.legL.knee.rotation.x=p.legL.rest.k}
     if(p.legR){p.legR.hip.rotation.x=0;p.legR.knee.rotation.x=p.legR.rest.k}
     if(p.turret)p.turret.rotation.y=0;
-    if(p.lidar!==undefined)g.position.y=0;
+    if(p.sonar)p.sonar.rotation.y=0;
+    if(p.sonar!==undefined)g.position.y=0;
   }
   return{make,walkPose,idlePose,bruno,ottilie,w1sch};
 }
