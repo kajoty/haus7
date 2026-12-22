@@ -5,32 +5,31 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Haus Nr. 7</title>
 <meta name="claude:search" content="Lowpoly-Point-and-Click im Browser: eine nächtliche Küche als Diorama mit Toaster, Speisenaufzug und Inventar. Man klickt Dinge an, sammelt sie ein und verschickt sie durch die Zeit.">
-<link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
 <style>
-:root{box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);color-scheme:dark}
+:root{box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);color-scheme:light}
 html,body{height:100%;margin:0}
-body{background:#0e0b1c;color:#ffd98a;font:400 22px/1.15 VT323,"Courier New",monospace;display:flex;flex-direction:column}
-#view{flex:1;min-height:0;position:relative;overflow:hidden;border-bottom:3px solid #ffd98a}
-canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges;touch-action:manipulation}
-#view::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(to bottom,#0000 0 2px,#0000002e 2px 3px),radial-gradient(ellipse at center,#0000 50%,#000000a0 100%)}
-h1{position:absolute;left:16px;top:8px;margin:0;font-size:38px;font-weight:400;letter-spacing:3px;text-transform:uppercase;text-shadow:3px 3px 0 #c4501f,6px 6px 0 #0008;pointer-events:none;z-index:2}
-#tip{position:absolute;pointer-events:none;background:#ffd98a;color:#0e0b1c;padding:0 8px;display:none;white-space:nowrap;z-index:2;box-shadow:3px 3px 0 #0008}
-#say{padding:10px 16px;min-height:3em;background:#1a1530}
-#say::before{content:"> ";color:#6dffa0}
-#say::after{content:"\2588";color:#6dffa0;animation:blink 1s steps(1) infinite}
-#sentence{padding:3px 16px;min-height:1.55em;background:#241d44;border-top:3px solid #3a2f60;color:#8fd0ff;white-space:nowrap;overflow:hidden}
-#sentence b{color:#ffd98a;text-transform:uppercase}
-#sentence i{font-style:normal;color:#ffd98a;text-transform:uppercase}
-#sentence .hint{opacity:.4}
-#verbs{display:flex;flex-wrap:wrap;gap:4px;padding:6px 12px;background:#12102a;border-top:3px solid #3a2f60}
-#verbs button{font-size:18px;padding:0 6px}
-#inv{display:flex;flex-wrap:wrap;gap:8px;padding:8px 16px;min-height:42px;background:#1a1530;border-top:3px solid #3a2f60}
-#inv:empty::before{content:"Taschen leer.";color:#6a5f9a}
-button{font:inherit;background:#3a2f60;color:#ffd98a;border:0;border-radius:0;padding:2px 12px;cursor:pointer;text-transform:uppercase;box-shadow:inset 2px 2px 0 #ffffff30,inset -2px -2px 0 #0008,3px 3px 0 #0008}
-button:hover{background:#4a3f80}
-button[aria-pressed=true]{background:#ffd98a;color:#0e0b1c}
-@keyframes blink{50%{opacity:0}}
-@media (prefers-reduced-motion:reduce){#say::after{animation:none}}
+body{background:linear-gradient(#fdf3e4,#f6e3c8);color:#4a3b32;font:500 17px/1.3 Quicksand,"Trebuchet MS",sans-serif;display:flex;flex-direction:column;overflow:hidden}
+#view{flex:1;min-height:0;position:relative;overflow:hidden}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:manipulation}
+#view::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,#fff6e200 45%,#d79a6a22 100%)}
+h1{position:absolute;left:22px;top:14px;margin:0;font-size:26px;font-weight:700;letter-spacing:.5px;color:#fff8ec;text-shadow:0 2px 10px #a9744a88;pointer-events:none;z-index:2}
+#tip{position:absolute;pointer-events:none;background:#fffaf0e8;color:#4a3b32;padding:4px 12px;border-radius:999px;display:none;white-space:nowrap;z-index:2;box-shadow:0 4px 14px #8a5a3a33;font-size:15px}
+#say{padding:12px 20px;min-height:3em;background:#fff7e9;border-top:1px solid #e8d3b4;color:#4a3b32}
+#sentence{padding:6px 20px;min-height:1.7em;background:#fdf1dd;border-top:1px solid #ead9bd;color:#8a6a52;white-space:nowrap;overflow:hidden}
+#sentence b{color:#c96a3a;font-weight:700}
+#sentence i{font-style:normal;color:#3f7d6a;font-weight:700}
+#sentence .hint{opacity:.55}
+#verbs{display:flex;flex-wrap:wrap;gap:6px;padding:10px 16px;background:#f9e8cd;border-top:1px solid #ead9bd}
+#verbs button{font-size:15px;padding:4px 14px}
+#inv{display:flex;flex-wrap:wrap;gap:8px;padding:10px 16px;min-height:44px;background:#fff7e9;border-top:1px solid #e8d3b4}
+#inv:empty::before{content:"Taschen leer.";color:#b39a80}
+button{font:inherit;background:#f2d5ab;color:#5d4636;border:0;border-radius:999px;padding:5px 16px;cursor:pointer;
+  box-shadow:0 2px 0 #d9b384,0 4px 12px #b98a5a22;transition:background .15s,transform .1s}
+button:hover{background:#f8e0bd}
+button:active{transform:translateY(1px)}
+button[aria-pressed=true]{background:#e79a62;color:#fff8ec;box-shadow:0 2px 0 #c47a45,0 4px 12px #b98a5a33}
+@media (prefers-reduced-motion:reduce){button{transition:none}}
 </style>
 </head>
 <body>
@@ -44,48 +43,49 @@ button[aria-pressed=true]{background:#ffd98a;color:#0e0b1c}
 <script>
 const $=id=>document.getElementById(id),view=$('view');
 const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const R=new THREE.WebGLRenderer({antialias:false});
-R.setPixelRatio(1);R.shadowMap.enabled=true;R.shadowMap.type=THREE.BasicShadowMap;
+const R=new THREE.WebGLRenderer({antialias:true});
+R.setPixelRatio(Math.min(devicePixelRatio,2));R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
+R.outputEncoding=THREE.sRGBEncoding;
 view.prepend(R.domElement);
-const S=new THREE.Scene();S.background=new THREE.Color('#0e0b1c');
+const S=new THREE.Scene();S.background=new THREE.Color('#f2dcc0');S.fog=new THREE.Fog('#efd5b6',26,52);
 const C=new THREE.OrthographicCamera(-1,1,1,-1,.1,100);C.position.set(12,10,12);C.lookAt(0,1.6,0);
 function fit(){const w=view.clientWidth,h=view.clientHeight,a=w/h,f=Math.max(10,12/a);
 C.left=-f*a/2;C.right=f*a/2;C.top=f/2;C.bottom=-f/2;C.updateProjectionMatrix();
-const px=Math.max(2,Math.round(h/230));R.setSize(Math.ceil(w/px),Math.ceil(h/px),false)} // grobe Pixel wie früher
+R.setSize(w,h)} // volle Auflösung, wie ein modernes Low-Poly-Spiel
 new ResizeObserver(fit).observe(view);
 
-// 80er-Look: wenige Farbstufen mit Raster-Dithering, flache Polygone, dunkle Kanten
-const LV=5,LINE=new THREE.LineBasicMaterial({color:'#0e0b1c'});let OUT=true;
-const plain=fn=>{OUT=false;try{fn()}finally{OUT=true}}; // Kleinkram ohne Kanten und Schatten
-const dither=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <dithering_fragment>',`
-vec2 q=mod(floor(gl_FragCoord.xy),2.);float t=(q.x<.5?(q.y<.5?0.:3.):(q.y<.5?2.:1.))/4.-.375;
-gl_FragColor.rgb=floor(gl_FragColor.rgb*${LV}.+.5+t)/${LV}.;`)};
-const M=(c,e)=>{const m=new THREE.MeshPhongMaterial({color:c,flatShading:true,shininess:0,specular:0,emissive:e||0,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1});m.onBeforeCompile=dither;return m};
-function add(geo,c,x,y,z,p=S,e){const m=new THREE.Mesh(geo,M(c,e));m.position.set(x,y,z);m.castShadow=OUT;m.receiveShadow=true;p.add(m);
-if(OUT){const l=new THREE.LineSegments(new THREE.EdgesGeometry(geo,25),LINE);l.raycast=()=>{};m.add(l)}return m}
+// Over-the-Hill-Look: weiche Pastellfarben, flache Polygone, kein Dithering.
+// Ganz zarter warmer Umriss, damit die Formen im Diorama lesbar bleiben.
+const plain=fn=>fn();
+const EDGE=new THREE.LineBasicMaterial({color:'#8a6a52',transparent:true,opacity:.28});
+const M=(c,e)=>new THREE.MeshPhongMaterial({color:c,flatShading:true,shininess:0,specular:0x000000,emissive:e||0});
+function add(geo,c,x,y,z,p=S,e){const m=new THREE.Mesh(geo,M(c,e));m.position.set(x,y,z);
+ m.castShadow=m.receiveShadow=true;p.add(m);
+ const l=new THREE.LineSegments(new THREE.EdgesGeometry(geo,30),EDGE);l.raycast=()=>{};m.add(l);
+ return m}
 const box=(w,h,d,...a)=>add(new THREE.BoxGeometry(w,h,d),...a);
 const cyl=(r1,r2,h,n,...a)=>add(new THREE.CylinderGeometry(r1,r2,h,n),...a);
 const ball=(r,...a)=>add(new THREE.IcosahedronGeometry(r,0),...a);
 const group=(x,y,z,p=S)=>{const g=new THREE.Group();g.position.set(x,y,z);p.add(g);return g};
 
 // Raum: Linoleum, gestreifte Tapete, Holzvertäfelung, Flickenteppich
-plain(()=>{for(let i=0;i<8;i++)for(let j=0;j<8;j++)box(.98,.3,.98,(i+j)%2?'#b0702a':'#d8b46a',i-3.5,-.15,j-3.5)});
-box(8.3,5,.3,'#9a8a3a',-.15,2.5,-4.15);box(.3,5,8,'#7d8a3c',-4.15,2.5,0);
+plain(()=>{for(let i=0;i<8;i++)for(let j=0;j<8;j++)box(.98,.3,.98,(i+j)%2?'#e8c79a':'#f4e2c6',i-3.5,-.15,j-3.5)});
+box(8.3,5,.3,'#f2dcc4',-.15,2.5,-4.15);box(.3,5,8,'#e6cdb2',-4.15,2.5,0);
 plain(()=>{
-for(let x=-4;x<4;x+=.55)box(.2,3.7,.02,'#7c7230',x,3.15,-3.985);
-for(let z=-3.8;z<4;z+=.55)box(.02,3.7,.2,'#6c7a32',-3.985,3.15,z);
-box(8.3,1.3,.08,'#6b4423',-.15,.65,-3.96);box(.08,1.3,8,'#5e3b1e',-3.96,.65,0);
-box(8.3,.12,.12,'#3e2610',-.15,1.32,-3.94);box(.12,.12,8,'#3e2610',-3.94,1.32,0);
-cyl(2.2,2.2,.04,9,'#8a3a1e',.6,.03,.8);cyl(1.7,1.7,.045,9,'#d8a23a',.6,.032,.8);
-cyl(1.1,1.1,.05,9,'#8a3a1e',.6,.034,.8);cyl(.5,.5,.055,9,'#3e6a5a',.6,.036,.8)});
+for(let x=-4;x<4;x+=.55)box(.2,3.7,.02,'#e3c9aa',x,3.15,-3.985);
+for(let z=-3.8;z<4;z+=.55)box(.02,3.7,.2,'#ddc4a4',-3.985,3.15,z);
+box(8.3,1.3,.08,'#c98f5e',-.15,.65,-3.96);box(.08,1.3,8,'#bd8253',-3.96,.65,0);
+box(8.3,.12,.12,'#a06b42',-.15,1.32,-3.94);box(.12,.12,8,'#a06b42',-3.94,1.32,0);
+cyl(2.2,2.2,.04,9,'#d98a6a',.6,.03,.8);cyl(1.7,1.7,.045,9,'#f0c98a',.6,.032,.8);
+cyl(1.1,1.1,.05,9,'#d98a6a',.6,.034,.8);cyl(.5,.5,.055,9,'#7fb3a0',.6,.036,.8)});
 // Fenster mit Mond
 box(2.4,2,.1,'#f2e3c2',1.6,3,-3.98);box(2.1,1.7,.12,'#141b4d',1.6,3,-3.96,S,'#141b4d');
 ball(.35,'#fff6c9',2.1,3.35,-3.9,S,'#d9d09a');
 box(.08,1.7,.16,'#f2e3c2',1.6,3,-3.94);box(2.1,.08,.16,'#f2e3c2',1.6,3,-3.94);
 // Schrankzeile (leicht schief)
-box(3.6,1.3,1.1,'#e8a33d',1.6,.65,-3.4);box(3.8,.15,1.25,'#5a3b50',1.6,1.38,-3.38);
-[.4,1.6,2.8].forEach((x,i)=>{const dr=box(1.05,1,.05,'#b8641a',x,.65,-2.83);if(i==1){dr.rotation.z=.08;dr.position.y=.6}ball(.07,'#5a3b50',x+.35,.8,-2.78)});
-box(1.3,.9,.6,'#e8a33d',-.6,3.4,-3.65).rotation.z=.09;
+box(3.6,1.3,1.1,'#f2c98a',1.6,.65,-3.4);box(3.8,.15,1.25,'#b98a7a',1.6,1.38,-3.38);
+[.4,1.6,2.8].forEach((x,i)=>{const dr=box(1.05,1,.05,'#e0a869',x,.65,-2.83);if(i==1){dr.rotation.z=.08;dr.position.y=.6}ball(.07,'#a3746a',x+.35,.8,-2.78)});
+box(1.3,.9,.6,'#f2c98a',-.6,3.4,-3.65).rotation.z=.09;
 
 const hot=[];
 function spot(g,name,fn){const v=typeof fn==='function'?{use:fn}:(fn||{});g.userData={name,verbs:v};hot.push(g);return g}
@@ -123,22 +123,22 @@ ball(.11,'#e2503c',.55,1.38,0,chick);
 // Pizzakartons, Pflanze, Hängelampe
 [0,1,2,3].forEach(i=>box(1.2,.16,1.2,i%2?'#d9b98a':'#c9a474',2.9,.08+i*.17,1.9).rotation.y=i*.4);
 const pizza=group(2.9,0,1.9);box(1.3,.75,1.3,'#000',0,.38,0,pizza).visible=false;
-cyl(.4,.28,.6,7,'#c4573f',-3.3,.3,-3.3);[0,1,2].forEach(i=>ball(.4-i*.07,'#8a8a34',-3.3,.85+i*.4,-3.3));
+cyl(.4,.28,.6,7,'#d98a6a',-3.3,.3,-3.3);[0,1,2].forEach(i=>ball(.4-i*.07,'#9fbf7a',-3.3,.85+i*.4,-3.3));
 const lamp=group(.8,4.6,.6);cyl(.02,.02,1,4,'#222244',0,0,0,lamp);cyl(.15,.55,.45,7,'#e2503c',0,-.65,0,lamp);
 ball(.15,'#fff0b0',0,-.9,0,lamp,'#ffcc55');
 
 // Gerümpel und Erfindungen
-const spin=[],cols=['#c4501f','#d9a21b','#6f8f3a','#3f7f8f','#9a4a6a','#e0d0a0'],col=i=>cols[i%6];
+const spin=[],cols=['#e88a5a','#f2c96a','#9fbf7a','#7fb3b3','#d98fa8','#f6ecd6'],col=i=>cols[i%6];
 const talk=(g,n,t)=>spot(g,n,{look:()=>say(t)});
 const rod=(x,y,z,h,c,p,rz=0,rx=0)=>{const m=cyl(.05,.05,h,5,c,x,y,z,p);m.rotation.set(rx,0,rz);return m};
 function gear(r,c,x,y,z,p){const g=group(x,y,z,p);cyl(r,r,.08,8,c,0,0,0,g).rotation.x=1.57;
 for(let i=0;i<8;i++){const a=i*.785;box(r*.35,r*.35,.08,c,Math.cos(a)*r,Math.sin(a)*r,0,g).rotation.z=a}spin.push(g);return g}
 // Kühlschrank mit Magneten
-const fridge=group(-1.9,0,-3.4);box(1.2,2.7,1,'#7a8f3a',0,1.35,0,fridge);box(.08,.8,.08,'#444466',.4,1.8,.54,fridge);
+const fridge=group(-1.9,0,-3.4);box(1.2,2.7,1,'#a8c08a',0,1.35,0,fridge);box(.08,.8,.08,'#8a9a8a',.4,1.8,.54,fridge);
 for(let i=0;i<9;i++)box(.16,.16,.04,col(i),-.35+(i%3)*.25,1.4+(i/3|0)*.35,.52,fridge).rotation.z=i;
 talk(fridge,'Kühlschrank','Innen: ein Joghurt, drei Batterien und ein Zettel „Nicht anschalten!“.');
 // Herd, Töpfe, Dunstrohr
-const stove=group(-3.35,0,1.3);box(1.1,1.3,1.4,'#d8c8a0',0,.65,0,stove);
+const stove=group(-3.35,0,1.3);box(1.1,1.3,1.4,'#f0e2c4',0,.65,0,stove);
 [-.35,.35].forEach((z,i)=>{cyl(.28,.24,.35,8,col(i*3),0,1.48,z,stove);rod(.35,1.55,z,.4,'#333355',stove,1.57)});
 box(.05,.7,1,'#333355',.56,.55,0,stove);talk(stove,'Herd','In einem Topf köchelt Suppe. Im anderen köchelt ein Wecker.');
 // Regale voller Gläser
@@ -221,17 +221,18 @@ if(i<4)[.4,.7,1].forEach(r=>{const a=tip(i,wall),b=tip(i+1,wall);v.push(...a.map
 const gg=new THREE.BufferGeometry();gg.setAttribute('position',new THREE.Float32BufferAttribute(v,3));
 const web=new THREE.LineSegments(gg,new THREE.LineBasicMaterial({color:'#c8c0a0'}));web.raycast=()=>{};S.add(web)}
 
-// Licht
-S.add(new THREE.HemisphereLight('#8fa0ff','#4a2a40',.55));
-const moon=new THREE.DirectionalLight('#9fb8ff',.55);moon.position.set(4,8,3);moon.castShadow=true;
-moon.shadow.mapSize.set(1024,1024);Object.assign(moon.shadow.camera,{left:-8,right:8,top:8,bottom:-8});moon.shadow.bias=-.002;S.add(moon);
-const warm=new THREE.PointLight('#ffb45c',1.1,11);warm.position.set(.8,3.4,.6);warm.castShadow=true;warm.shadow.bias=-.005;S.add(warm);
-const flash=new THREE.PointLight('#bfe8ff',0,14);flash.position.set(1.3,3,-2.6);S.add(flash);
+// Licht: warmes Sonnen-Gegenlicht von schräg 
+S.add(new THREE.HemisphereLight('#ffe9cf','#a87a5a',.5));
+const moon=new THREE.DirectionalLight('#ffd2a0',.85);moon.position.set(6,11,4);moon.castShadow=true;
+moon.shadow.mapSize.set(2048,2048);Object.assign(moon.shadow.camera,{left:-9,right:9,top:9,bottom:-9});
+moon.shadow.bias=-.0015;moon.shadow.radius=4;S.add(moon);
+const warm=new THREE.PointLight('#ffb974',.4,14);warm.position.set(.8,3.4,.6);warm.castShadow=true;warm.shadow.bias=-.005;warm.shadow.radius=4;S.add(warm);
+const flash=new THREE.PointLight('#cfeaff',0,14);flash.position.set(1.3,3,-2.6);S.add(flash);
 
 // Staub
 const pts=[];for(let i=0;i<90;i++)pts.push(Math.random()*7-3.5,Math.random()*4,Math.random()*7-3.5);
 const dg=new THREE.BufferGeometry();dg.setAttribute('position',new THREE.Float32BufferAttribute(pts,3));
-const dust=new THREE.Points(dg,new THREE.PointsMaterial({color:'#ffe2a8',size:1.5,transparent:true,opacity:.5}));S.add(dust);
+const dust=new THREE.Points(dg,new THREE.PointsMaterial({color:'#fff0d8',size:.05,transparent:true,opacity:.35,depthWrite:false}));S.add(dust);
 
 // Spiellogik: Verbleiste wie in den alten LucasArts-Spielen
 const say=t=>$('say').textContent=t;
