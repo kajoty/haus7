@@ -39,6 +39,7 @@ button[aria-pressed=true]{background:#ffd98a;color:#0e0b1c}
 <div id="verbs"></div>
 <div id="inv"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="figuren.js"></script>
 <script>
 const $=id=>document.getElementById(id),view=$('view');
 const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -367,42 +368,10 @@ function findPath(sx,sz,gx,gz){
  }
  return null}
 
-// Bruno: Erfinder mit Labormantel, wildem weißem Haar, Schutzbrille und Gummihandschuhen
-{const c=new THREE.Group();c.position.set(-1.5,0,1.5);c.scale.setScalar(1.15);S.add(c);
- const COAT='#f6f1e2',LAPEL='#e2dabf',PANT='#7a5430',BOOT='#3a2a1a',SKIN='#e6ab78',
-       HAIR='#fbfaf4',STRAP='#4a3a1a',LENS='#a8e4ff',GLOVE='#d8ad25',NOSE='#c98a60';
- // Beine und Stiefel
- [-.13,.13].forEach((x,i)=>{
-  box(.16,.5,.18,PANT,x,.35,0,c);
-  box(.2,.12,.32,BOOT,x,.06,i?.03:-.03,c);
-  box(.2,.07,.2,BOOT,x,.14,0,c)});
- // Mantelschoß, Oberkörper, Revers und Knopfleiste
- box(.52,.46,.34,COAT,0,.62,0,c);
- box(.5,.56,.32,COAT,0,1.12,0,c);
- box(.09,.56,.34,LAPEL,0,1.12,.0,c);
- box(.5,.1,.35,COAT,0,1.4,0,c);                       // Kragen
- [[-.11,.16],[.11,.16]].forEach(([x,z])=>box(.14,.3,.03,LAPEL,x,1.28,z,c)); // Revers vorn
- ball(.035,'#6a5a3a',.09,1.05,.17,c);ball(.035,'#6a5a3a',.09,.88,.17,c);     // Knöpfe
- // Arme hängen sichtbar an den Seiten, Hände in Gummihandschuhen
- [-.33,.33].forEach(x=>{
-  box(.14,.56,.16,COAT,x,1.06,0,c);
-  box(.15,.1,.17,LAPEL,x,.76,0,c);                    // Manschette
-  box(.17,.15,.18,GLOVE,x,.64,0,c)});                 // Gummihandschuh
- // Hals und Kopf
- box(.15,.1,.15,SKIN,0,1.44,0,c);
- box(.32,.3,.3,SKIN,0,1.62,0,c);
- box(.34,.1,.31,'#c9bcae',0,1.48,.0,c);              // Bartstoppeln
- box(.07,.09,.09,NOSE,0,1.6,.18,c);                  // Nase
- ball(.03,'#2a2438',-.08,1.66,.16,c);ball(.03,'#2a2438',.08,1.66,.16,c);      // Augen
- // Schutzbrille auf der Stirn: Band und zwei Gläser
- box(.38,.06,.34,STRAP,0,1.74,0,c);
- [-.1,.1].forEach(x=>cyl(.08,.08,.05,10,LENS,x,1.74,.18,c).rotation.x=1.57);
- // wildes weißes Haar: Büschel nach oben und zur Seite
- [[0,1.85,0,.34,.12,.32],[-.06,1.93,-.04,.16,.12,.18],[.07,1.94,.02,.14,.14,.16],[-.15,1.89,.03,.13,.16,.18],
-  [.17,1.87,.0,.12,.14,.18],[0,1.87,-.15,.24,.13,.12],[-.19,1.76,-.02,.1,.16,.15],[.2,1.76,.0,.1,.16,.15],
-  [-.1,1.99,-.06,.09,.1,.1],[.04,2.0,.04,.09,.12,.1]]
-  .forEach(([x,y,z,w,h,dp])=>box(w,h,dp,HAIR,x,y,z,c));
- figure=c;
+// Bruno: Erfinder. Figur kommt aus figuren.js (Gelenke, wirre Haare, Brille).
+const FIG=MAKE_FIGURES({box,cyl,ball,group});
+{const bfg=FIG.make('bruno',-1.5,1.5,S);bfg.scale.setScalar(1.05);
+ figure=bfg;
  {
   const t=new THREE.Mesh(new THREE.BoxGeometry(1.5,.02,1.5),new THREE.MeshBasicMaterial({color:'#ffd98a',transparent:true,opacity:0}));
   t.geometry.translate(0,-.01,0);figure.targ=t;S.add(t);
@@ -417,10 +386,11 @@ toaster.rotation.z=calm?0:Math.sin(t*50)*shake*.08;lever.position.y=shake>0?.3:.
 door.position.y+=((open>0?2:.6)-door.position.y)*.1;glow.intensity=open>0?2.5:letter?.5:0;
 if(!calm){spin.forEach((g,i)=>g.rotation.z+=d*(i%2?-1:1)*.8);lamp.rotation.z=Math.sin(t*.8)*.03;dust.position.y=Math.sin(t*.3)*.2;dust.rotation.y=Math.sin(t*.1)*.05}
 if(path&&path.length&&figure){const [tx,tz]=path[0];const dx=tx-figure.position.x,dz=tz-figure.position.z,dist=Math.hypot(dx,dz);
- if(dist<.06){path.shift();if(!path.length){walk=null;figure.position.y=0;figure.targ.visible=false}}
+ if(dist<.06){path.shift();if(!path.length){walk=null;figure.position.y=0;figure.targ.visible=false;FIG.idlePose(figure)}}
  else{const s=Math.min(dist,3.4*d);
   figure.position.x+=dx/dist*s;figure.position.z+=dz/dist*s;
-  figure.rotation.y=Math.atan2(dx,dz);figure.position.y=calm?0:Math.abs(Math.sin(t*11))*.06;figure.targ.material.opacity=.3}}
+  figure.rotation.y=Math.atan2(dx,dz);figure.targ.material.opacity=.3;
+  if(calm)FIG.idlePose(figure);else FIG.walkPose(figure,t*9)}}
 R.render(S,C)})();
 draw();
 </script>

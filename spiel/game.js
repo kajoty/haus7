@@ -179,19 +179,10 @@ function liftClick() {
 }
 
 // ---------- Figur ----------
+const FIG = MAKE_FIGURES({ box, cyl, ball, group });
 function buildFigure(x, z) {
-  const c = CHARACTERS[G.character];
-  figure = group(x, 0, z);
-  if (G.character === 'w1sch') {
-    box(.55, .7, .45, c.color, 0, .75, 0, figure, '#0a3a30'); box(.5, .35, .4, '#e6eef5', 0, 1.35, 0, figure);
-    ball(.07, '#222244', .1, 1.4, .21, figure); ball(.07, '#222244', -.1, 1.4, .21, figure);
-    cyl(.05, .05, .45, 5, '#8a8fb0', 0, .25, 0, figure);
-  } else {
-    cyl(.28, .36, .9, 6, c.color, 0, .6, 0, figure);
-    ball(.26, '#f2c9a0', 0, 1.3, 0, figure);
-    if (G.character === 'ottilie') cyl(.3, .3, .1, 7, '#5a3b50', 0, 1.5, 0, figure);
-    else ball(.2, '#3a2a30', 0, 1.45, -.04, figure);
-  }
+  figure = FIG.make(G.character, x, z, root);
+  FIG.idlePose(figure);
   walk = null;
 }
 
@@ -390,7 +381,8 @@ const clock = new THREE.Clock();
       const step = Math.min(dist - walk.stop, 4 * d);
       figure.position.x += dx / dist * step; figure.position.z += dz / dist * step;
       figure.rotation.y = Math.atan2(dx, dz); figure.position.y = calm ? 0 : Math.abs(Math.sin(t * 12)) * .06;
-    } else { walk = null; figure.position.y = 0 }
+      if (calm) FIG.idlePose(figure); else FIG.walkPose(figure, t * 9);
+    } else { walk = null; figure.position.y = 0; FIG.idlePose(figure) }
   }
   R.render(S, C);
 })();
