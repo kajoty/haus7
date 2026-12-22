@@ -297,17 +297,111 @@ R.domElement.onclick=e=>{const o=pick(e);
  if(o){hover=o;walkTo(o);useObj(o);verb=LAST;draw();return}
  const f=pickFloor(e);if(f)walkToPoint(f.x,f.z)};
 // Figur laufen lassen
-let walk=null,figure=null;
+let walk=null,path=null,figure=null;
 function walkTo(o){const b=new THREE.Box3().setFromObject(o),m=new THREE.Vector3();b.getCenter(m);
- walkToPoint(Math.max(-3.4,Math.min(3.4,m.x)),Math.max(-3.4,Math.min(3.4,m.z))+.7)}
-function walkToPoint(x,z){walk={x,z};ghost(x,z)}
+ const tx=Math.max(-3.4,Math.min(3.4,m.x)),tz=Math.max(-3.4,Math.min(3.4,m.z));
+ // vor dem Objekt stehen bleiben, und zwar auf der freien Seite
+ const cand=[[tx,tz+.7],[tx,tz-.7],[tx+.7,tz],[tx-.7,tz]];
+ for(const [x,z] of cand)if(!blocked(x,z))return walkToPoint(x,z);
+ walkToPoint(tx,tz+.7)}
+function walkToPoint(x,z){if(!figure)return;
+ // Weg suchen; wenn das Ziel in Möbeln oder in einer Ecke liegt, nächstgelegenen freien Punkt nehmen
+ let p=findPath(figure.position.x,figure.position.z,x,z);
+ if(!p||!p.length){
+  outer:for(let r=1;r<=8;r++)for(let a=0;a<16;a++){
+   const nx=x+Math.cos(a/16*6.283)*r*GRID*1.2,nz=z+Math.sin(a/16*6.283)*r*GRID*1.2;
+   const q=findPath(figure.position.x,figure.position.z,nx,nz);
+   if(q&&q.length){p=q;break outer}
+  }
+ }
+ if(!p||!p.length)return;
+ walk={x,z};path=p;ghost(p[p.length-1][0],p[p.length-1][1])}
 const plane=new THREE.Plane(new THREE.Vector3(0,1,0),-.02);
 function pickFloor(e){const r=R.domElement.getBoundingClientRect();
 p.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(p,C);
 const v=new THREE.Vector3();return ray.ray.intersectPlane(plane,v)?{x:Math.max(-3.4,Math.min(3.4,v.x)),z:Math.max(-3.4,Math.min(3.4,v.z))}:null}
-{const c=new THREE.Group();c.position.set(-1.5,0,1.5);S.add(c);
- cyl(.28,.34,.85,6,'#c4501f',0,.55,0,c);ball(.24,'#e8b98a',0,1.16,0,c);ball(.24,'#3a2a30',0,1.26,-.04,c);
- cyl(.1,.1,.7,5,'#3a2f60',-.28,.5,0,c).rotation.z=.5;cyl(.1,.1,.7,5,'#3a2f60',.28,.5,0,c).rotation.z=-.5;
+
+// Hindernisse: echte Grundflächen {x,z,breite,tiefe}. Bruno läuft nicht durch Möbel.
+const HIND=[
+ [-1.9,-3.4,1.2,1.0],   // Kühlschrank
+ [-3.35,1.3,1.1,1.4],   // Herd
+ [1.6,-3.4,3.6,1.1],    // Schrankzeile hinten
+ [-3.7,1.9,0.6,3.4],    // Regalwand links
+ [.8,.6,2.0,2.0],       // Esstisch
+ [-1.5,.2,1.0,1.0],     // Tretmixer
+ [3.3,.2,1.0,1.0],      // Fernseher
+ [3.5,-1.4,1.0,1.0],    // Eierköpfer
+ [-3.25,-2.3,0.9,0.9],  // Mülleimer
+ [.2,3.3,1.0,0.7],      // Zeitungsstapel
+ [1.7,2.9,1.1,1.1],     // Pizzakarton
+ [-.6,1.2,0.8,0.8],     // Stuhl
+ [1.9,-.4,0.8,0.8]      // Stuhl
+];
+const R_PLAYER=.2;
+function blocked(x,z){
+ if(Math.abs(x)>3.5||Math.abs(z)>3.5)return true;
+ for(const [cx,cz,w,dp] of HIND)
+  if(Math.abs(x-cx)<w/2+R_PLAYER&&Math.abs(z-cz)<dp/2+R_PLAYER)return true;
+ return false}
+
+// Wegfindung auf einem groben Raster (wie die alten Spiele): A* mit Prioritätswarteschlange.
+const GRID=.15,N=46,SU=N+1,cell=x=>Math.max(0,Math.min(N,Math.round((x+3.5)/GRID))),wx=i=>Math.round((i*GRID-3.5)*1000)/1000;
+const cBlocked=(i,j)=>blocked(wx(i),wx(j));
+function findPath(sx,sz,gx,gz){
+ const si=cell(sx),sj=cell(sz),gi=cell(gx),gj=cell(gz),key=(i,j)=>j*SU+i;
+ if(cBlocked(gi,gj))return null;
+ const g=new Float64Array(SU*SU).fill(Infinity),from=new Int32Array(SU*SU).fill(-1),closed=new Uint8Array(SU*SU);
+ const h=(i,j)=>Math.abs(i-gi)+Math.abs(j-gj);
+ const heap=[[h(si,sj),si,sj]];g[key(si,sj)]=0;
+ const push=(f,i,j)=>{heap.push([f,i,j]);let c=heap.length-1;while(c>0){const p=(c-1)>>1;if(heap[p][0]<=heap[c][0])break;[heap[p],heap[c]]=[heap[c],heap[p]];c=p}};
+ const pop=()=>{const top=heap[0],last=heap.pop();if(heap.length){heap[0]=last;let p=0;for(;;){const l=2*p+1,r=l+1;let m=p;if(l<heap.length&&heap[l][0]<heap[m][0])m=l;if(r<heap.length&&heap[r][0]<heap[m][0])m=r;if(m===p)break;[heap[p],heap[m]]=[heap[m],heap[p]];p=m}}return top};
+ while(heap.length){
+  const[,i,j]=pop(),k=key(i,j);if(closed[k])continue;closed[k]=1;
+  if(i===gi&&j===gj){const path=[];let c=k;while(c!==-1){const cx=c%SU,cz=(c-cx)/SU;path.push([wx(cx),wx(cz)]);c=from[c]}path.reverse();path.shift();return path}
+  for(const[di,dj]of[[1,0],[-1,0],[0,1],[0,-1]]){
+   const ni=i+di,nj=j+dj;if(ni<0||nj<0||ni>N||nj>N)continue;
+   const nk=key(ni,nj);if(closed[nk])continue;
+   if(cBlocked(ni,nj)&&!(ni===si&&nj===sj))continue;   // Start immer erlauben, damit Bruno aus jeder Lage herausfindet
+   const ng=g[k]+1;if(ng<g[nk]){g[nk]=ng;from[nk]=k;push(ng+h(ni,nj),ni,nj)}
+  }
+ }
+ return null}
+
+// Bruno: Erfinder mit Labormantel, wildem weißem Haar, Schutzbrille und Gummihandschuhen
+{const c=new THREE.Group();c.position.set(-1.5,0,1.5);c.scale.setScalar(1.15);S.add(c);
+ const COAT='#f6f1e2',LAPEL='#e2dabf',PANT='#7a5430',BOOT='#3a2a1a',SKIN='#e6ab78',
+       HAIR='#fbfaf4',STRAP='#4a3a1a',LENS='#a8e4ff',GLOVE='#d8ad25',NOSE='#c98a60';
+ // Beine und Stiefel
+ [-.13,.13].forEach((x,i)=>{
+  box(.16,.5,.18,PANT,x,.35,0,c);
+  box(.2,.12,.32,BOOT,x,.06,i?.03:-.03,c);
+  box(.2,.07,.2,BOOT,x,.14,0,c)});
+ // Mantelschoß, Oberkörper, Revers und Knopfleiste
+ box(.52,.46,.34,COAT,0,.62,0,c);
+ box(.5,.56,.32,COAT,0,1.12,0,c);
+ box(.09,.56,.34,LAPEL,0,1.12,.0,c);
+ box(.5,.1,.35,COAT,0,1.4,0,c);                       // Kragen
+ [[-.11,.16],[.11,.16]].forEach(([x,z])=>box(.14,.3,.03,LAPEL,x,1.28,z,c)); // Revers vorn
+ ball(.035,'#6a5a3a',.09,1.05,.17,c);ball(.035,'#6a5a3a',.09,.88,.17,c);     // Knöpfe
+ // Arme hängen sichtbar an den Seiten, Hände in Gummihandschuhen
+ [-.33,.33].forEach(x=>{
+  box(.14,.56,.16,COAT,x,1.06,0,c);
+  box(.15,.1,.17,LAPEL,x,.76,0,c);                    // Manschette
+  box(.17,.15,.18,GLOVE,x,.64,0,c)});                 // Gummihandschuh
+ // Hals und Kopf
+ box(.15,.1,.15,SKIN,0,1.44,0,c);
+ box(.32,.3,.3,SKIN,0,1.62,0,c);
+ box(.34,.1,.31,'#c9bcae',0,1.48,.0,c);              // Bartstoppeln
+ box(.07,.09,.09,NOSE,0,1.6,.18,c);                  // Nase
+ ball(.03,'#2a2438',-.08,1.66,.16,c);ball(.03,'#2a2438',.08,1.66,.16,c);      // Augen
+ // Schutzbrille auf der Stirn: Band und zwei Gläser
+ box(.38,.06,.34,STRAP,0,1.74,0,c);
+ [-.1,.1].forEach(x=>cyl(.08,.08,.05,10,LENS,x,1.74,.18,c).rotation.x=1.57);
+ // wildes weißes Haar: Büschel nach oben und zur Seite
+ [[0,1.85,0,.34,.12,.32],[-.06,1.93,-.04,.16,.12,.18],[.07,1.94,.02,.14,.14,.16],[-.15,1.89,.03,.13,.16,.18],
+  [.17,1.87,.0,.12,.14,.18],[0,1.87,-.15,.24,.13,.12],[-.19,1.76,-.02,.1,.16,.15],[.2,1.76,.0,.1,.16,.15],
+  [-.1,1.99,-.06,.09,.1,.1],[.04,2.0,.04,.09,.12,.1]]
+  .forEach(([x,y,z,w,h,dp])=>box(w,h,dp,HAIR,x,y,z,c));
  figure=c;
  {
   const t=new THREE.Mesh(new THREE.BoxGeometry(1.5,.02,1.5),new THREE.MeshBasicMaterial({color:'#ffd98a',transparent:true,opacity:0}));
@@ -322,11 +416,11 @@ warm.intensity=1.1-(!calm&&Math.sin(t*37)*Math.sin(t*5.3)>.9?.6:0); // Glühbirn
 toaster.rotation.z=calm?0:Math.sin(t*50)*shake*.08;lever.position.y=shake>0?.3:.62;
 door.position.y+=((open>0?2:.6)-door.position.y)*.1;glow.intensity=open>0?2.5:letter?.5:0;
 if(!calm){spin.forEach((g,i)=>g.rotation.z+=d*(i%2?-1:1)*.8);lamp.rotation.z=Math.sin(t*.8)*.03;dust.position.y=Math.sin(t*.3)*.2;dust.rotation.y=Math.sin(t*.1)*.05}
-if(walk&&figure){const dx=walk.x-figure.position.x,dz=walk.z-figure.position.z,dist=Math.hypot(dx,dz);
- if(dist>.15){const s=Math.min(dist,3.4*d);figure.position.x+=dx/dist*s;figure.position.z+=dz/dist*s;
-  figure.rotation.y=Math.atan2(dx,dz);figure.position.y=calm?0:Math.abs(Math.sin(t*11))*.06;
-  figure.targ.material.opacity=.3}
- else{walk=null;figure.position.y=0;figure.targ.visible=false}}
+if(path&&path.length&&figure){const [tx,tz]=path[0];const dx=tx-figure.position.x,dz=tz-figure.position.z,dist=Math.hypot(dx,dz);
+ if(dist<.06){path.shift();if(!path.length){walk=null;figure.position.y=0;figure.targ.visible=false}}
+ else{const s=Math.min(dist,3.4*d);
+  figure.position.x+=dx/dist*s;figure.position.z+=dz/dist*s;
+  figure.rotation.y=Math.atan2(dx,dz);figure.position.y=calm?0:Math.abs(Math.sin(t*11))*.06;figure.targ.material.opacity=.3}}
 R.render(S,C)})();
 draw();
 </script>
