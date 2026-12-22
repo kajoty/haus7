@@ -1,6 +1,7 @@
 # Nur die Spieldateien ins Repo. Alles andere bleibt lokal.
 /*
 !.gitignore
+!index.html
 !spiel/
 !HANDOVER.md
 
