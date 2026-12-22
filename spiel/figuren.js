@@ -2,7 +2,7 @@
 // Bruno: Erfinder mit weißem Kittel, wirren Haaren, Brille und sichtbaren Gelenken.
 // Ottilie: heimliche Erfinderin in Kleid und Schürze, mit Brille und Haarsträhnen.
 // W1SCH: runder Wischroboter wie ein moderner Saugroboter (runde Scheibe).
-// Wird von index.html (Küche 1985) und game.js (drei Zeiten) genutzt.
+// Wird von index.html (Küche 1980) und game.js (drei Zeiten) genutzt.
 // Der Host liefert die Primitiven, damit jedes Spiel seinen eigenen Look behält.
 //
 // H = { box(w,h,d,color,x,y,z,parent,emissive), cyl(r1,r2,h,seg,color,x,y,z,parent,emissive),
@@ -54,7 +54,7 @@ function MAKE_FIGURES(H){
     [-1,1].forEach(s=>box(r*.5,r*.5,x,band,s*x*1.7,y,z,parent)); // Bügel
   }
 
-  // ---------------- Bruno (1985, Erfinder) ----------------
+  // ---------------- Bruno (1980, Erfinder) ----------------
   function bruno(parent){
     const COAT='#f6f1e2',LAP='#e2dabf',COAT2='#e6dfc9',PANT='#7a5430',
           BOOT='#3a2a1a',SOLE='#221812',SKIN='#e6ab78',NOSE='#c98a60',

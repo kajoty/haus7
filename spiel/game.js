@@ -47,8 +47,8 @@ let G, sel = null, dest = null, anim = {}, figure = null, walk = null, dust = nu
 
 function newGame() {
   G = JSON.parse(JSON.stringify(START));
-  G.arrived = { 1900: [], 2026: [], 2200: [] };   // Aufzugsfach je Epoche
-  G.sentTo = { 1900: [], 2026: [], 2200: [] };    // alles, was je dorthin geschickt wurde
+  G.arrived = { 1900: [], 1980: [], 2001: [] };   // Aufzugsfach je Epoche
+  G.sentTo = { 1900: [], 1980: [], 2001: [] };    // alles, was je dorthin geschickt wurde
   G.seen = {};
   sel = null; dest = null;
   enterRoom(G.room, true);
@@ -116,7 +116,7 @@ function switchTo(c) {
     const hello = {
       bruno: 'Zurück in der Küche.',
       ottilie: first ? 'Ottilie in der Stube, 1900. Aus dem Aufzug knackt es. Ein Hausgeist?' : 'Ottilie in der Stube.',
-      w1sch: first ? 'W1SCH im Museum, 2200. Kein Fleck weit und breit. Er langweilt sich sehr.' : 'W1SCH im Museum.'
+      w1sch: first ? 'W1SCH im Museum, 2001. Kein Fleck weit und breit. Er langweilt sich sehr.' : 'W1SCH im Museum.'
     }[c];
     say(hello + pending);
   }, 250);
@@ -166,7 +166,7 @@ function liftClick() {
   drawInv();
 
   const sent = (t, a, b) => G.sentTo[t].includes(a) && G.sentTo[t].includes(b);
-  if (target === 2200 && !G.flags.kontakt_w1sch && sent(2200, 'brief', 'babyfon_a')) {
+  if (target === 2001 && !G.flags.kontakt_w1sch && sent(2001, 'brief', 'babyfon_a')) {
     flag('kontakt_w1sch');
     say('Das Babyfon knackt: „Hier W1SCH. Wer schickt mir Papiermüll? Moment … ist das Staub bei dir?“ (W1SCH ist jetzt im Panel wählbar.)');
   } else if (target === 1900 && !G.flags.kontakt_ottilie && sent(1900, 'abschrift', 'babyfon_b')) {
@@ -192,7 +192,7 @@ function buildBase(id) {
   S.background.set(e.sky);
   hemi.color.set(e.hemi[0]); hemi.groundColor.set(e.hemi[1]); hemi.intensity = e.hemi[2];
   key.color.set(e.key[0]); key.intensity = e.key[1];
-  warm.color.set(r.era === 2200 ? '#9ffff0' : '#ffb45c'); warm.intensity = r.era === 2200 ? .8 : 1.1;
+  warm.color.set(r.era === 2001 ? '#9ffff0' : '#ffb45c'); warm.intensity = r.era === 2001 ? .8 : 1.1;
   for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) {
     const t = box(.98, .3, .98, (i + j) % 2 ? P.floorA : P.floorB, i - 3.5, -.15, j - 3.5);
     t.userData.floor = true;
@@ -241,7 +241,7 @@ const BUILDERS = {
     spot(pad, 'Notizblock', () => {
       if (sel === 'brief') {
         if (G.taken.abschrift) return say('Die Abschrift hast du schon. Mehr Kritzeln hilft nicht.');
-        take('abschrift', null, 'Du schreibst den Brief ab, mit Smileys am Rand. Abschrift und Babyfon B gehen nach 1900, Brief und Babyfon A nach 2200.');
+        take('abschrift', null, 'Du schreibst den Brief ab, mit Smileys am Rand. Abschrift und Babyfon B gehen nach 1900, Brief und Babyfon A nach 2001.');
       } else say('Brunos Notizblock. Hier steht „Toaster fixen?!“ und „Miete!!!“. Mit einem Brief ließe sich etwas abschreiben.');
     });
 

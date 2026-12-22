@@ -34,7 +34,7 @@ button[aria-pressed=true]{background:#ffd98a;color:#0e0b1c}
 </head>
 <body>
 <div id="view"><h1>Haus Nr. 7</h1><div id="tip"></div></div>
-<div id="say" aria-live="polite">1985, nachts in Brunos Küche. Wähle unten ein Verb, dann klick einen Gegenstand an.</div>
+<div id="say" aria-live="polite">1980, nachts in Brunos Küche. Wähle unten ein Verb, dann klick einen Gegenstand an.</div>
 <div id="sentence" aria-live="polite"></div>
 <div id="verbs"></div>
 <div id="inv"></div>
@@ -197,7 +197,7 @@ const pb=group(1.7,.06,2.9);pb.rotation.y=.5;box(1.1,.1,1.1,'#d9b98a',0,0,0,pb);
 cyl(.4,.4,.04,3,'#d9a21b',0,.08,0,pb);talk(pb,'Pizzakarton','Eine Ecke fehlt. Der Rest hat Pelz bekommen.');
 // Zeitungsstapel, Socken
 const news=group(.2,0,3.3);[0,1,2,3,4].forEach(i=>rot(box(.9,.08,.6,i%2?'#e0d0a0':'#c9b88a',0,.04+i*.08,0,news),0,i*.35));
-talk(news,'Zeitungsstapel','1982 bis heute. Der Stapel gilt als tragende Wand.');
+talk(news,'Zeitungsstapel','1975 bis heute. Der Stapel gilt als tragende Wand.');
 [[-.9,1.9],[-.5,2.4],[2.3,.9]].forEach(([x,z],i)=>rot(box(.3,.06,.12,col(i+4),x,.04,z),0,i*1.1));
 // Poster
 const post=group(-3.25,3.1,-3.96);post.rotation.z=.07;plain(()=>{box(1.1,1.5,.03,'#1a1530',0,0,0,post);
@@ -264,7 +264,7 @@ function useObj(target){
     return v.use?v.use():say(nm+' lässt sich so nicht benutzen.');
  }
 }
-spot(toaster,'Supertoaster',{look:()=>say('Ein Supertoaster. Baujahr 1982. Bauch, Leuchtdioden, zu viel Ehrgeiz.'),
+spot(toaster,'Supertoaster',{look:()=>say('Ein Supertoaster. Baujahr 1978. Bauch, Leuchtdioden, zu viel Ehrgeiz.'),
  take:()=>say('Der Toaster bleibt hier. Ohne ihn gibt es kein Zeitloch.'),
  use:()=>{shake=1.2;flash.intensity=4;
   if(letter)return say('Er knistert beleidigt. Einmal Zeitloch pro Abend reicht.');
@@ -282,7 +282,7 @@ spot(lift,'Speisenaufzug',{look:()=>say('Ein alter Speisenaufzug. Passt genau ei
 spot(phone,'Babyfon',{look:()=>say('Ein Babyfon. Reichweite laut Packung: 30 Meter. Von Jahren steht da nichts.'),
  take:o=>take(o,'Babyfon','Ein Babyfon. Reichweite laut Packung: 30 Meter. Von Jahren steht da nichts.')});
 spot(chick,'Gummihuhn',{look:()=>say('Ein Gummihuhn. Quietscht bei jeder Gelegenheit.'),take:o=>take(o,'Gummihuhn','QUIIIETSCH. Das wird noch jemanden in den Wahnsinn treiben.')});
-spot(pizza,'Pizzakartons',{look:()=>say('Jahrgang 1983. Ein Putzroboter würde weinen vor Glück.'),
+spot(pizza,'Pizzakartons',{look:()=>say('Jahrgang 1979. Ein Putzroboter würde weinen vor Glück.'),
  nimm:0,use:()=>say('Vier Kartons. Geschichtet ergeben sie einen tragbaren Tisch. Bruno nennt das Möbel.')});
 
 const ray=new THREE.Raycaster(),p=new THREE.Vector2();
