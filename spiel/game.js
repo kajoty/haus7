@@ -166,14 +166,14 @@ function liftClick() {
   drawInv();
 
   const sent = (t, a, b) => G.sentTo[t].includes(a) && G.sentTo[t].includes(b);
-  if (target === 2001 && !G.flags.kontakt_w1sch && sent(2001, 'brief', 'babyfon_a')) {
+  if (target === 2001 && !G.flags.kontakt_w1sch && sent(2001, 'brief', 'walkie_b')) {
     flag('kontakt_w1sch');
-    say('Das Babyfon knackt: „Hier W1SCH. Wer schickt mir Papiermüll? Moment … ist das Staub bei dir?“ (W1SCH ist jetzt im Panel wählbar.)');
-  } else if (target === 1900 && !G.flags.kontakt_ottilie && sent(1900, 'abschrift', 'babyfon_b')) {
+    say('Beide Walkie-Talkies knacken: „Hier W1SCH. Wer schickt mir Papiermüll? Moment … ist das Staub bei dir?“ (W1SCH ist jetzt im Panel wählbar.)');
+  } else if (target === 1900 && !G.flags.kontakt_ottilie && G.sentTo[1900].includes('abschrift')) {
     flag('kontakt_ottilie');
-    say('Aus 1900 flüstert es: „Geist? Hausgeist? Ich habe nichts gegen Geister, solange sie nicht an die Marmelade gehen.“ (Ottilie ist jetzt im Panel wählbar.)');
+    say('Aus 1900 flüstert es: „Ein Brief, der von selbst aus dem Aufzug fällt? Ich habe nichts gegen Geister, solange sie nicht an die Marmelade gehen.“ (Ottilie ist jetzt im Panel wählbar.)');
   } else {
-    say(`${ITEMS[id].name} rumpelt ins Jahr ${target}. Ob dort jemand zuhört, wenn Brief und Babyfon beide ankommen?`);
+    say(`${ITEMS[id].name} rumpelt ins Jahr ${target}. Ob dort jemand zuhört, wenn Brief und Walkie-Talkie B beide ankommen?`);
   }
   drawPanel();
 }
@@ -228,10 +228,10 @@ const BUILDERS = {
     });
     if (G.flags.toaster) spawnLetter();
 
-    // Tisch mit Babyfonen und Notizblock
+    // Tisch mit zwei Walkie-Talkies und Notizblock
     const table = group(.8, 0, .6);
     cyl(1.1, 1, .14, 8, '#9c6644', 0, 1.1, 0, table); cyl(.14, .3, 1.1, 6, '#7a4c33', 0, .55, 0, table);
-    [['babyfon_a', .5, .2, '#7fd1ae'], ['babyfon_b', -.1, -.35, '#d1a0e8']].forEach(([id, x, z, col]) => {
+    [['walkie_a', .5, .2, '#4a6a7a'], ['walkie_b', -.1, -.35, '#7a5a3a']].forEach(([id, x, z, col]) => {
       const ph = group(x, 1.17, z, table);
       box(.35, .6, .25, col, 0, .3, 0, ph); cyl(.03, .03, .4, 5, '#33335a', .1, .75, 0, ph); ball(.07, '#e2503c', 0, .42, .15, ph);
       pickup(id, ph);
@@ -241,7 +241,7 @@ const BUILDERS = {
     spot(pad, 'Notizblock', () => {
       if (sel === 'brief') {
         if (G.taken.abschrift) return say('Die Abschrift hast du schon. Mehr Kritzeln hilft nicht.');
-        take('abschrift', null, 'Du schreibst den Brief ab, mit Smileys am Rand. Abschrift und Babyfon B gehen nach 1900, Brief und Babyfon A nach 2001.');
+        take('abschrift', null, 'Du schreibst den Brief ab. Die Abschrift geht nach 1900, Brief und Walkie-Talkie B nach 2001. Walkie-Talkie A bleibt hier.');
       } else say('Brunos Notizblock. Hier steht „Toaster fixen?!“ und „Miete!!!“. Mit einem Brief ließe sich etwas abschreiben.');
     });
 
