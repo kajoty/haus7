@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Haus Nr. 7</title>
+<meta name="claude:search" content="Lowpoly-Point-and-Click im Browser: eine nächtliche Küche als Diorama mit Toaster, Speisenaufzug und Inventar. Man klickt Dinge an, sammelt sie ein und verschickt sie durch die Zeit.">
+<link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);color-scheme:dark}
+html,body{height:100%;margin:0}
+body{background:#0e0b1c;color:#ffd98a;font:400 22px/1.15 VT323,"Courier New",monospace;display:flex;flex-direction:column}
+#view{flex:1;min-height:0;position:relative;overflow:hidden;border-bottom:3px solid #ffd98a}
+canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges;touch-action:manipulation}
+#view::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(to bottom,#0000 0 2px,#0000002e 2px 3px),radial-gradient(ellipse at center,#0000 50%,#000000a0 100%)}
+h1{position:absolute;left:16px;top:8px;margin:0;font-size:38px;font-weight:400;letter-spacing:3px;text-transform:uppercase;text-shadow:3px 3px 0 #c4501f,6px 6px 0 #0008;pointer-events:none;z-index:2}
+#tip{position:absolute;pointer-events:none;background:#ffd98a;color:#0e0b1c;padding:0 8px;display:none;white-space:nowrap;z-index:2;box-shadow:3px 3px 0 #0008}
+#say{padding:10px 16px;min-height:3em;background:#1a1530}
+#say::before{content:"> ";color:#6dffa0}
+#say::after{content:"\2588";color:#6dffa0;animation:blink 1s steps(1) infinite}
+#inv{display:flex;flex-wrap:wrap;gap:8px;padding:10px 16px;min-height:42px;background:#1a1530;border-top:3px solid #3a2f60}
+button{font:inherit;background:#3a2f60;color:#ffd98a;border:0;border-radius:0;padding:2px 12px;cursor:pointer;text-transform:uppercase;box-shadow:inset 2px 2px 0 #ffffff30,inset -2px -2px 0 #0008,3px 3px 0 #0008}
+button:hover{background:#4a3f80}
+button[aria-pressed=true]{background:#ffd98a;color:#0e0b1c}
+@keyframes blink{50%{opacity:0}}
+@media (prefers-reduced-motion:reduce){#say::after{animation:none}}
+</style>
+</head>
+<body>
+<div id="view"><h1>Haus Nr. 7</h1><div id="tip"></div></div>
+<div id="say" aria-live="polite">1985, nachts in Brunos Küche. Der Supertoaster wartet. Klick dich um.</div>
+<div id="inv"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const $=id=>document.getElementById(id),view=$('view');
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const R=new THREE.WebGLRenderer({antialias:false});
+R.setPixelRatio(1);R.shadowMap.enabled=true;R.shadowMap.type=THREE.BasicShadowMap;
+view.prepend(R.domElement);
+const S=new THREE.Scene();S.background=new THREE.Color('#0e0b1c');
+const C=new THREE.OrthographicCamera(-1,1,1,-1,.1,100);C.position.set(12,10,12);C.lookAt(0,1.6,0);
+function fit(){const w=view.clientWidth,h=view.clientHeight,a=w/h,f=Math.max(10,12/a);
+C.left=-f*a/2;C.right=f*a/2;C.top=f/2;C.bottom=-f/2;C.updateProjectionMatrix();
+const px=Math.max(2,Math.round(h/230));R.setSize(Math.ceil(w/px),Math.ceil(h/px),false)} // grobe Pixel wie früher
+new ResizeObserver(fit).observe(view);
+
+// 80er-Look: wenige Farbstufen mit Raster-Dithering, flache Polygone, dunkle Kanten
+const LV=5,LINE=new THREE.LineBasicMaterial({color:'#0e0b1c'});let OUT=true;
+const plain=fn=>{OUT=false;try{fn()}finally{OUT=true}}; // Kleinkram ohne Kanten und Schatten
+const dither=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <dithering_fragment>',`
+vec2 q=mod(floor(gl_FragCoord.xy),2.);float t=(q.x<.5?(q.y<.5?0.:3.):(q.y<.5?2.:1.))/4.-.375;
+gl_FragColor.rgb=floor(gl_FragColor.rgb*${LV}.+.5+t)/${LV}.;`)};
+const M=(c,e)=>{const m=new THREE.MeshPhongMaterial({color:c,flatShading:true,shininess:0,specular:0,emissive:e||0,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1});m.onBeforeCompile=dither;return m};
+function add(geo,c,x,y,z,p=S,e){const m=new THREE.Mesh(geo,M(c,e));m.position.set(x,y,z);m.castShadow=OUT;m.receiveShadow=true;p.add(m);
+if(OUT){const l=new THREE.LineSegments(new THREE.EdgesGeometry(geo,25),LINE);l.raycast=()=>{};m.add(l)}return m}
+const box=(w,h,d,...a)=>add(new THREE.BoxGeometry(w,h,d),...a);
+const cyl=(r1,r2,h,n,...a)=>add(new THREE.CylinderGeometry(r1,r2,h,n),...a);
+const ball=(r,...a)=>add(new THREE.IcosahedronGeometry(r,0),...a);
+const group=(x,y,z,p=S)=>{const g=new THREE.Group();g.position.set(x,y,z);p.add(g);return g};
+
+// Raum: Linoleum, gestreifte Tapete, Holzvertäfelung, Flickenteppich
+plain(()=>{for(let i=0;i<8;i++)for(let j=0;j<8;j++)box(.98,.3,.98,(i+j)%2?'#b0702a':'#d8b46a',i-3.5,-.15,j-3.5)});
+box(8.3,5,.3,'#9a8a3a',-.15,2.5,-4.15);box(.3,5,8,'#7d8a3c',-4.15,2.5,0);
+plain(()=>{
+for(let x=-4;x<4;x+=.55)box(.2,3.7,.02,'#7c7230',x,3.15,-3.985);
+for(let z=-3.8;z<4;z+=.55)box(.02,3.7,.2,'#6c7a32',-3.985,3.15,z);
+box(8.3,1.3,.08,'#6b4423',-.15,.65,-3.96);box(.08,1.3,8,'#5e3b1e',-3.96,.65,0);
+box(8.3,.12,.12,'#3e2610',-.15,1.32,-3.94);box(.12,.12,8,'#3e2610',-3.94,1.32,0);
+cyl(2.2,2.2,.04,9,'#8a3a1e',.6,.03,.8);cyl(1.7,1.7,.045,9,'#d8a23a',.6,.032,.8);
+cyl(1.1,1.1,.05,9,'#8a3a1e',.6,.034,.8);cyl(.5,.5,.055,9,'#3e6a5a',.6,.036,.8)});
+// Fenster mit Mond
+box(2.4,2,.1,'#f2e3c2',1.6,3,-3.98);box(2.1,1.7,.12,'#141b4d',1.6,3,-3.96,S,'#141b4d');
+ball(.35,'#fff6c9',2.1,3.35,-3.9,S,'#d9d09a');
+box(.08,1.7,.16,'#f2e3c2',1.6,3,-3.94);box(2.1,.08,.16,'#f2e3c2',1.6,3,-3.94);
+// Schrankzeile (leicht schief)
+box(3.6,1.3,1.1,'#e8a33d',1.6,.65,-3.4);box(3.8,.15,1.25,'#5a3b50',1.6,1.38,-3.38);
+[.4,1.6,2.8].forEach((x,i)=>{const dr=box(1.05,1,.05,'#b8641a',x,.65,-2.83);if(i==1){dr.rotation.z=.08;dr.position.y=.6}ball(.07,'#5a3b50',x+.35,.8,-2.78)});
+box(1.3,.9,.6,'#e8a33d',-.6,3.4,-3.65).rotation.z=.09;
+
+const hot=[];
+function spot(g,name,fn){g.userData={name,fn};hot.push(g);return g}
+// Toaster
+const toaster=group(1.3,1.46,-3.3);
+box(1.3,.8,.75,'#d8dde8',0,.4,0,toaster);box(1.4,.15,.85,'#e2503c',0,.07,0,toaster);
+[-.2,.2].forEach(z=>box(.9,.05,.14,'#222244',0,.82,z,toaster));
+const lever=box(.25,.12,.3,'#e2503c',.76,.62,0,toaster);
+[-.45,.45].forEach(x=>{cyl(.03,.03,.5,5,'#8a8fb0',x,1.05,-.3,toaster);ball(.1,'#ffc14d',x,1.35,-.3,toaster,'#a86a00')});
+// Speisenaufzug in der linken Wand
+const lift=group(-3.95,1.2,-1);
+box(.15,1.9,1.9,'#8a5a3b',0,.6,0,lift);box(.17,1.5,1.5,'#120f2a',.02,.6,0,lift);
+const door=box(.1,1.5,1.5,'#c98a52',.14,.6,0,lift);
+[-.3,.3].forEach(z=>ball(.09,'#ffc14d',.22,.3,z,door));
+const glow=new THREE.PointLight('#6dffd5',0,6);glow.position.set(-3.2,2,-1);S.add(glow);
+// Tisch mit Babyfon
+const table=group(.8,0,.6);
+cyl(1.1,1,.14,8,'#9c6644',0,1.1,0,table);cyl(.14,.3,1.1,6,'#7a4c33',0,.55,0,table);
+const phone=group(.4,1.17,.2,table);
+box(.35,.6,.25,'#7fd1ae',0,.3,0,phone);cyl(.03,.03,.4,5,'#33335a',.1,.75,0,phone);ball(.07,'#e2503c',0,.42,.15,phone);
+// Gummihuhn
+const chick=group(-2.3,0,2.2);
+ball(.4,'#ffd23f',0,.4,0,chick).scale.set(1.3,1,1);cyl(.12,.16,.6,6,'#ffd23f',.4,.8,0,chick).rotation.z=-.4;
+ball(.22,'#ffd23f',.56,1.15,0,chick);cyl(0,.09,.3,4,'#f07d2e',.82,1.12,0,chick).rotation.z=-1.57;
+ball(.11,'#e2503c',.55,1.38,0,chick);
+// Pizzakartons, Pflanze, Hängelampe
+[0,1,2,3].forEach(i=>box(1.2,.16,1.2,i%2?'#d9b98a':'#c9a474',2.9,.08+i*.17,1.9).rotation.y=i*.4);
+const pizza=group(2.9,0,1.9);box(1.3,.75,1.3,'#000',0,.38,0,pizza).visible=false;
+cyl(.4,.28,.6,7,'#c4573f',-3.3,.3,-3.3);[0,1,2].forEach(i=>ball(.4-i*.07,'#8a8a34',-3.3,.85+i*.4,-3.3));
+const lamp=group(.8,4.6,.6);cyl(.02,.02,1,4,'#222244',0,0,0,lamp);cyl(.15,.55,.45,7,'#e2503c',0,-.65,0,lamp);
+ball(.15,'#fff0b0',0,-.9,0,lamp,'#ffcc55');
+
+// Gerümpel und Erfindungen
+const spin=[],cols=['#c4501f','#d9a21b','#6f8f3a','#3f7f8f','#9a4a6a','#e0d0a0'],col=i=>cols[i%6];
+const talk=(g,n,t)=>spot(g,n,()=>say(t));
+const rod=(x,y,z,h,c,p,rz=0,rx=0)=>{const m=cyl(.05,.05,h,5,c,x,y,z,p);m.rotation.set(rx,0,rz);return m};
+function gear(r,c,x,y,z,p){const g=group(x,y,z,p);cyl(r,r,.08,8,c,0,0,0,g).rotation.x=1.57;
+for(let i=0;i<8;i++){const a=i*.785;box(r*.35,r*.35,.08,c,Math.cos(a)*r,Math.sin(a)*r,0,g).rotation.z=a}spin.push(g);return g}
+// Kühlschrank mit Magneten
+const fridge=group(-1.9,0,-3.4);box(1.2,2.7,1,'#7a8f3a',0,1.35,0,fridge);box(.08,.8,.08,'#444466',.4,1.8,.54,fridge);
+for(let i=0;i<9;i++)box(.16,.16,.04,col(i),-.35+(i%3)*.25,1.4+(i/3|0)*.35,.52,fridge).rotation.z=i;
+talk(fridge,'Kühlschrank','Innen: ein Joghurt, drei Batterien und ein Zettel „Nicht anschalten!“.');
+// Herd, Töpfe, Dunstrohr
+const stove=group(-3.35,0,1.3);box(1.1,1.3,1.4,'#d8c8a0',0,.65,0,stove);
+[-.35,.35].forEach((z,i)=>{cyl(.28,.24,.35,8,col(i*3),0,1.48,z,stove);rod(.35,1.55,z,.4,'#333355',stove,1.57)});
+box(.05,.7,1,'#333355',.56,.55,0,stove);talk(stove,'Herd','In einem Topf köchelt Suppe. Im anderen köchelt ein Wecker.');
+// Regale voller Gläser
+for(const y of[3.05,3.9]){box(.6,.1,3.4,'#7a4c33',-3.7,y,1.9);
+for(let i=0;i<8;i++){const h=.28+(i*7%3)*.1,z=.4+i*.42;cyl(.14,.14,h,7,col(i+(y>3.5?2:0)),-3.7,y+.05+h/2,z);cyl(.1,.1,.08,7,'#5a3b50',-3.7,y+h+.09,z)}}
+box(1.5,.1,.5,'#7a4c33',-1.9,3.7,-3.75);
+for(let i=0;i<5;i++)box(.2,.45+(i%2)*.15,.35,col(i+1),-2.4+i*.24,3.98+(i%2)*.07,-3.75);
+// Hängende Pfannen
+rod(-3.85,2.75,2,2.4,'#444466',S,0,1.57);
+[1.1,1.8,2.5,3.1].forEach((z,i)=>{rod(-3.8,2.5,z,.5,'#444466');cyl(.25+i%2*.08,.2,.1,9,i%2?'#c97b4a':'#55587a',-3.8,2.08,z).rotation.z=1.57});
+// Geschirr, Kaffeeapparat auf der Arbeitsplatte
+[0,1,2,3,4].forEach(i=>cyl(.3,.24,.06,10,col(i+3),2.55,1.49+i*.07,-3.35));
+[0,1,2].forEach(i=>cyl(.11,.09,.2,8,col(i),.1+i*.27,1.56,-3.05));
+const coffee=group(3.15,1.46,-3.5);box(.5,.9,.5,'#c97b4a',0,.45,0,coffee);ball(.3,'#8fd8ff',0,1.2,0,coffee,'#123344');
+for(let i=0;i<5;i++)add(new THREE.TorusGeometry(.2,.04,5,8),'#d8dde8',-.1,.35+i*.15,.3,coffee).rotation.x=1.4;
+talk(coffee,'Kaffeeorgel','Braut Kaffee in nur 45 Minuten und spielt dabei eine Fanfare.');
+// Zahnrad-Rührwerk an der Wand
+const mix=group(-.45,2.35,-3.9);gear(.42,'#ffc14d',0,0,0,mix);gear(.27,'#e2503c',.6,.35,.05,mix);gear(.2,'#7fd1ae',.15,-.6,.08,mix);
+talk(mix,'Rührwerk 3000','Treibt 14 Löffel an. Zwölf davon sind verschollen.');
+// Greifarm
+const arm=group(3.5,0,-1.4);cyl(.45,.55,.3,8,'#55587a',0,.15,0,arm);rod(0,1,0,1.6,'#ffc14d',arm,.15);rod(-.45,2,0,1.2,'#ffc14d',arm,1.1);
+ball(.17,'#e2503c',-.12,1.77,0,arm);[-.14,.14].forEach(z=>rod(-1.05,2.1,z,.45,'#d8dde8',arm,-.4));ball(.19,'#fff3d6',-1.1,2.35,0,arm);
+talk(arm,'Eierköpfer','Köpft Eier. Und alles, was so ähnlich aussieht.');
+// Röhrenfernseher und Kassettenrekorder
+const tv=group(3.3,0,.2);box(.9,.6,1,'#7a4c33',0,.3,0,tv);box(.9,.85,1,'#c98a52',0,1.03,0,tv);box(.05,.6,.65,'#8fffd0',-.46,1.05,-.08,tv,'#2a8a6a');
+[-.5,.5].forEach(r=>rod(0,1.8,r*.4,.8,'#d8dde8',tv,0,r));talk(tv,'Fernseher','Empfängt drei Programme und gelegentlich den Toaster.');
+const rec=group(1.1,1.17,.95);box(.7,.3,.3,'#33335a',0,.15,0,rec);[-.2,.2].forEach(x=>gear(.09,'#d8dde8',x,.16,.17,rec));
+talk(rec,'Kassettenrekorder','Auf der Kassette steht „Geniale Ideen, Teil 9“.');
+// Tretmixer
+const bike=group(-1.5,0,.2);[-.55,.55].forEach(x=>{add(new THREE.TorusGeometry(.36,.06,5,10),'#33335a',x,.42,0,bike)});
+rod(0,.6,0,1.1,'#e2503c',bike,1.57);rod(-.3,.85,0,.6,'#e2503c',bike);box(.35,.1,.2,'#33335a',-.3,1.18,0,bike);
+rod(.55,.9,0,1,'#e2503c',bike);cyl(.26,.18,.45,8,'#8fd8ff',.55,1.6,0,bike);gear(.2,'#ffc14d',0,.45,.1,bike);
+talk(bike,'Tretmixer','Ein Smoothie entspricht vier Kilometern.');
+// Stühle, Werkzeug, Kabel, Kleinkram
+[[-.6,1.2],[1.9,-.4]].forEach(([x,z],i)=>{box(.7,.1,.7,col(i+3),x,.7,z);box(.1,.9,.7,col(i+3),x+(i?.3:-.3),1.15,z);[-.25,.25].forEach(a=>[-.25,.25].forEach(b=>rod(x+a,.35,z+b,.7,'#5a3b50')))});
+box(.9,.35,.45,'#e2503c',-1.2,.18,3);rod(-1.2,.45,3,.5,'#33335a',S,1.57);
+[[.3,1.3,'#e2503c'],[1,.9,'#ffc14d'],[1.45,.3,'#5aa9e6']].forEach(([x,r,c])=>add(new THREE.TorusGeometry(r,.025,4,14,4),c,x,.08,-1.6).rotation.x=1.57);
+for(let i=0;i<26;i++){const x=-3+(i*2.3)%6.4,z=2.6+(i*.77)%1.2;if(Math.abs(x-.2)>.7)i%3?box(.14,.08,.22,col(i),x,.05,z).rotation.y=i:gear(.13,'#aab0c8',x,.05,z).rotation.x=1.57}
+[0,1,2,3].forEach(i=>ball(.14,col(i),.3+(i%2)*.22,1.32+(i>1?.16:0),.35+(i>1?.1:0)));
+const clock2=group(3.3,3.4,-3.9);cyl(.45,.45,.1,12,'#fff3d6',0,0,0,clock2).rotation.x=1.57;const hand=group(0,0,.1,clock2);box(.05,.35,.03,'#33335a',0,.15,0,hand);spin.push(hand);
+talk(clock2,'Uhr','Läuft rückwärts. Bruno nennt das ein Feature.');
+
+// Dreck, Unordnung, Altlasten
+const rot=(m,x,y=0,z=0)=>{m.rotation.set(x,y,z);return m};
+plain(()=>{[[-.6,-1.9,.55],[2.2,-1.1,.4],[-2.6,1.1,.35],[1.8,3.1,.5],[-.2,2.1,.3],[-1,-2.6,.3]].forEach(([x,z,r],i)=>cyl(r,r*.9,.012,7,i%2?'#3a2a14':'#4a3a1e',x,.02+(i%3)*.005,z));
+box(.03,.9,1.2,'#5a4a22',-3.97,1.95,1.3);box(.03,.7,.5,'#6a5a24',-3.97,1.7,-3.2)});
+// Rußfleck, wo der Toaster zuerst zugeschlagen hat
+const soot=group(-3.97,2.5,-2.9);plain(()=>{box(.03,1.1,.8,'#231c12',0,0,0,soot);box(.03,.5,.4,'#231c12',0,.7,.1,soot)});
+talk(soot,'Rußfleck','Der Toaster war schon beim ersten Test nicht begeistert.');
+// Geschirrstapel mit Schimmel auf dem Tisch
+const dish=group(.1,1.17,1.15);[0,1,2,3].forEach(i=>rot(cyl(.32,.26,.05,9,col(i+2),0,.03+i*.06,0,dish),0,0,(i-1.5)*.04));
+ball(.1,'#6a8a2a',.05,.3,.02,dish);cyl(.1,.09,.2,7,'#e0d0a0',.4,.1,.1,dish);
+talk(dish,'Geschirrstapel','Seit Dienstag. Welcher Dienstag, ist Auslegungssache. Der Schimmel hat schon einen Namen.');
+// Mülleimer, überquellend
+const bin=group(-3.25,0,-2.3);cyl(.42,.34,.9,8,'#6a6f7a',0,.45,0,bin);
+[0,1,2,3,4].forEach(i=>ball(.16,i%2?'#e0d0a0':'#d9a21b',Math.cos(i*1.3)*.2,.98+(i%3)*.08,Math.sin(i*1.3)*.2,bin));
+rot(cyl(.43,.43,.05,8,'#4a4f5a',.55,.4,.25,bin),.3,0,1.2);
+talk(bin,'Mülleimer','Quillt über. Ganz unten liegt vermutlich Brunos letzte Mahlzeit. Oder sein Führerschein.');
+[[-2.6,-2],[-2.2,-2.3],[-2.9,-1.7],[-2.5,-1.5]].forEach(([x,z],i)=>ball(.12,i%2?'#e0d0a0':'#d9a21b',x,.1,z).rotation.set(i,i*2,0));
+// Flaschen und Dosen
+[[2.2,2.7],[2.5,3.1],[-.4,3.3],[3,3.2],[-1.8,1.4]].forEach(([x,z],i)=>{const b=group(x,0,z);b.rotation.y=i;
+if(i%2)rot(cyl(.09,.09,.45,6,'#3a7a3a',0,.09,0,b),0,0,1.57);else{cyl(.09,.09,.4,6,'#3a7a3a',0,.2,0,b);cyl(.03,.04,.15,5,'#3a7a3a',0,.47,0,b)}});
+[[1.9,1.2],[-.9,-1.1],[3.1,2.6]].forEach(([x,z],i)=>rot(cyl(.1,.1,.22,8,'#c4501f',x,.1,z),0,0,i?1.57:0));
+// offener Pizzakarton mit Rest
+const pb=group(1.7,.06,2.9);pb.rotation.y=.5;box(1.1,.1,1.1,'#d9b98a',0,0,0,pb);rot(box(1.1,.04,1,'#c9a474',0,.45,-.75,pb),1.2);
+cyl(.4,.4,.04,3,'#d9a21b',0,.08,0,pb);talk(pb,'Pizzakarton','Eine Ecke fehlt. Der Rest hat Pelz bekommen.');
+// Zeitungsstapel, Socken
+const news=group(.2,0,3.3);[0,1,2,3,4].forEach(i=>rot(box(.9,.08,.6,i%2?'#e0d0a0':'#c9b88a',0,.04+i*.08,0,news),0,i*.35));
+talk(news,'Zeitungsstapel','1982 bis heute. Der Stapel gilt als tragende Wand.');
+[[-.9,1.9],[-.5,2.4],[2.3,.9]].forEach(([x,z],i)=>rot(box(.3,.06,.12,col(i+4),x,.04,z),0,i*1.1));
+// Poster
+const post=group(-3.25,3.1,-3.96);post.rotation.z=.07;plain(()=>{box(1.1,1.5,.03,'#1a1530',0,0,0,post);
+cyl(.38,.38,.03,12,'#d9a21b',0,.25,.02,post).rotation.x=1.57;[0,1,2].forEach(i=>box(1,.04,.04,'#1a1530',0,.15-i*.1,.03,post));
+[0,1,2,3].forEach(i=>box(1,.03,.035,'#9a4a6a',0,-.35-i*.12,.02,post))});
+talk(post,'Poster','„Letzte Ausfahrt Zukunft.“ Bruno hat das wörtlich genommen.');
+// Spinnweben in der Ecke
+{const v=[],o=[-3.98,4.95,-3.98],tip=(i,wall)=>wall?[-3.98+i*.32,4.95-(4-i)*.32,-3.975]:[-3.975,4.95-(4-i)*.32,-3.98+i*.32];
+for(const wall of[1,0]){for(let i=0;i<5;i++){v.push(...o,...tip(i,wall));
+if(i<4)[.4,.7,1].forEach(r=>{const a=tip(i,wall),b=tip(i+1,wall);v.push(...a.map((c,k)=>o[k]+(c-o[k])*r),...b.map((c,k)=>o[k]+(c-o[k])*r))})}}
+const gg=new THREE.BufferGeometry();gg.setAttribute('position',new THREE.Float32BufferAttribute(v,3));
+const web=new THREE.LineSegments(gg,new THREE.LineBasicMaterial({color:'#c8c0a0'}));web.raycast=()=>{};S.add(web)}
+
+// Licht
+S.add(new THREE.HemisphereLight('#8fa0ff','#4a2a40',.55));
+const moon=new THREE.DirectionalLight('#9fb8ff',.55);moon.position.set(4,8,3);moon.castShadow=true;
+moon.shadow.mapSize.set(1024,1024);Object.assign(moon.shadow.camera,{left:-8,right:8,top:8,bottom:-8});moon.shadow.bias=-.002;S.add(moon);
+const warm=new THREE.PointLight('#ffb45c',1.1,11);warm.position.set(.8,3.4,.6);warm.castShadow=true;warm.shadow.bias=-.005;S.add(warm);
+const flash=new THREE.PointLight('#bfe8ff',0,14);flash.position.set(1.3,3,-2.6);S.add(flash);
+
+// Staub
+const pts=[];for(let i=0;i<90;i++)pts.push(Math.random()*7-3.5,Math.random()*4,Math.random()*7-3.5);
+const dg=new THREE.BufferGeometry();dg.setAttribute('position',new THREE.Float32BufferAttribute(pts,3));
+const dust=new THREE.Points(dg,new THREE.PointsMaterial({color:'#ffe2a8',size:1.5,transparent:true,opacity:.5}));S.add(dust);
+
+// Spiellogik
+const say=t=>$('say').textContent=t;
+let inv=[],sel=null,shake=0,open=0,letter=null;const sent=new Set();
+function draw(){$('inv').replaceChildren(...inv.map(n=>{const b=document.createElement('button');b.textContent=n;
+b.setAttribute('aria-pressed',n===sel);b.onclick=()=>{sel=sel===n?null:n;say(sel?n+' ausgewählt. Wohin damit?':'Weggesteckt.');draw()};return b}))}
+function take(o,n,t){o.visible=false;inv.push(n);say(t);draw()}
+spot(toaster,'Supertoaster',()=>{shake=1.2;flash.intensity=4;
+if(letter)return say('Er knistert beleidigt. Einmal Zeitloch pro Abend reicht.');
+letter=group(.2,.05,2.4);box(.8,.05,.55,'#fff3d6',0,0,0,letter,'#665533');ball(.1,'#e2503c',0,.06,0,letter);
+spot(letter,'Brief',()=>take(letter,'Brief','„Morgen um Mitternacht machst du das noch mal, richtig. Gruß aus 2001.“'));
+say('KNALL! Der Aufzug leuchtet, und ein Brief segelt auf den Boden.')});
+spot(lift,'Speisenaufzug',()=>{open=2;
+if(!sel)return say('Ein alter Speisenaufzug. Wähle unten einen Gegenstand und klick dann hierher.');
+const n=sel;inv=inv.filter(i=>i!==n);sel=null;sent.add(n);draw();
+if(sent.has('Brief')&&sent.has('Babyfon'))say('Das Babyfon knackt: „Hier W1SCH. Wer schickt mir Papiermüll? Moment … ist das Staub bei dir?“');
+else say(n+' rumpelt ins Jahr 2001. Ob dort jemand zuhört, wenn Brief und Babyfon beide ankommen?')});
+spot(phone,'Babyfon',()=>take(phone,'Babyfon','Ein Babyfon. Reichweite laut Packung: 30 Meter. Von Jahren steht da nichts.'));
+spot(chick,'Gummihuhn',()=>take(chick,'Gummihuhn','QUIIIETSCH. Das wird noch jemanden in den Wahnsinn treiben.'));
+spot(pizza,'Pizzakartons',()=>say('Jahrgang 1983. Ein Putzroboter würde weinen vor Glück.'));
+
+const ray=new THREE.Raycaster(),p=new THREE.Vector2();
+function pick(e){const r=R.domElement.getBoundingClientRect();
+p.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(p,C);
+for(const h of ray.intersectObjects(S.children,true)){if(h.object.isPoints)continue;let o=h.object,vis=true;
+for(let q=o;q;q=q.parent)vis=vis&&(q.visible||q===o&&o.parent===pizza);if(!vis)continue;
+while(o&&!o.userData.fn)o=o.parent;return o}return null}
+R.domElement.onpointermove=e=>{const o=pick(e),t=$('tip');t.style.display=o?'block':'none';R.domElement.style.cursor=o?'pointer':'default';
+if(o){t.textContent=o.userData.name;t.style.left=Math.min(e.offsetX+14,view.clientWidth-150)+'px';t.style.top=e.offsetY+14+'px'}};
+R.domElement.onclick=e=>{const o=pick(e);if(o)o.userData.fn()};
+
+const clock=new THREE.Clock();
+(function loop(){requestAnimationFrame(loop);const d=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;
+shake=Math.max(0,shake-d);open=Math.max(0,open-d);flash.intensity*=.9;
+warm.intensity=1.1-(!calm&&Math.sin(t*37)*Math.sin(t*5.3)>.9?.6:0); // Glühbirne flackert
+toaster.rotation.z=calm?0:Math.sin(t*50)*shake*.08;lever.position.y=shake>0?.3:.62;
+door.position.y+=((open>0?2:.6)-door.position.y)*.1;glow.intensity=open>0?2.5:letter?.5:0;
+if(!calm){spin.forEach((g,i)=>g.rotation.z+=d*(i%2?-1:1)*.8);lamp.rotation.z=Math.sin(t*.8)*.03;dust.position.y=Math.sin(t*.3)*.2;dust.rotation.y=Math.sin(t*.1)*.05}
+R.render(S,C)})();
+</script>
+</body>
+</html>
