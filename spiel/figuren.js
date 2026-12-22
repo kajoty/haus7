@@ -10,10 +10,11 @@
 function MAKE_FIGURES(H){
   const {box,cyl,ball,group}=H;
 
-  // Gelenk: dunkle Kugel plus Ring, damit Ellbogen und Knie klar zu sehen sind.
+  // Gelenk: dunkle Kugel plus Scharnier-Ring. Die Ringachse liegt seitlich (x),
+  // damit Ellbogen und Knie wie ein Scharnier wirken und nicht verdreht aussehen.
   function joint(parent,c,x,y,z,r){
     ball(r,c,x,y,z,parent);
-    const ring=cyl(r*1.2,r*1.2,r*.55,8,c,x,y,z,parent);ring.rotation.x=1.57;ring.rotation.z=.4;
+    const ring=cyl(r*1.25,r*1.25,r*.5,10,c,x,y,z,parent);ring.rotation.z=1.5708;
     ball(r*.7,c,x,y,z,parent);return ring;
   }
   // Arm: Schultergelenk -> Oberarm -> Ellbogen -> Unterarm -> Hand
@@ -24,9 +25,10 @@ function MAKE_FIGURES(H){
     joint(sh,o.jc,0,-o.ul,0,o.tw*.7);
     box(o.tw*.88,o.fl,o.tw*.88*o.d,o.c,0,-o.fl/2,0,elbow);
     box(o.tw*1.3,o.hh,o.tw*o.d*1.15,o.hc,0,-o.fl-o.hh/2,0,elbow); // Hand/Handschuh
-    // Grundhaltung: Arme hängen leicht vorn, Ellbogen beugt nach vorn (+z), nicht nach hinten.
-    sh.rotation.x=-.12;elbow.rotation.x=-.2;
-    return{shoulder:sh,elbow,rest:{s:-.12,e:-.2}};
+    // Grundhaltung: Arm hängt leicht vorn, der Ellbogen beugt nach VORN (+z).
+    // rotation.x negativ = Unterarm schwingt zur Vorderseite der Figur.
+    sh.rotation.x=-.12;elbow.rotation.x=-.3;
+    return{shoulder:sh,elbow,rest:{s:-.12,e:-.3}};
   }
   // Bein: Hüftgelenk -> Oberschenkel -> Knie -> Unterschenkel -> Stiefel
   function leg(parent,side,o){
@@ -224,8 +226,8 @@ function MAKE_FIGURES(H){
   function walkPose(g,ph){
     const p=g.parts;if(!p)return;
     const s=Math.sin(ph);
-    if(p.armL){p.armL.shoulder.rotation.x=-.12-s*.7;p.armL.elbow.rotation.x=-.2-Math.max(0,s)*.7}
-    if(p.armR){p.armR.shoulder.rotation.x=-.12+s*.7;p.armR.elbow.rotation.x=-.2-Math.max(0,-s)*.7}
+    if(p.armL){p.armL.shoulder.rotation.x=-.12-s*.7;p.armL.elbow.rotation.x=-.3-Math.max(0,s)*.8}
+    if(p.armR){p.armR.shoulder.rotation.x=-.12+s*.7;p.armR.elbow.rotation.x=-.3-Math.max(0,-s)*.8}
     if(p.legL){p.legL.hip.rotation.x=-s*.6;p.legL.knee.rotation.x=.12+Math.max(0,s)*.9}
     if(p.legR){p.legR.hip.rotation.x=s*.6;p.legR.knee.rotation.x=.12+Math.max(0,-s)*.9}
     if(p.turret){p.turret.rotation.y=Math.sin(ph*.5)*.5;p.lidar.rotation.y=ph*1.4}
